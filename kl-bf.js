@@ -1,22 +1,9 @@
-/* Black Friday Koisa Linda (16 a 29/11/2026) no resto do site.
- *
- * Os modelos, os preços e a data moram só em /black-friday/bf-modelos.js (window.KL_BF).
- * Este arquivo só lê de lá:
- *  - com data-kl-bf-faixa no próprio <script> (home, noivas, debutantes), desenha a faixa
- *    no lugar onde o script está, antes do conteúdo, sem cobrir foto;
- *  - sem o atributo (catálogo, galeria, página de peça, páginas de estilo), põe um selo
- *    discreto nos vestidos que estão na lista.
- * Depois de validoAte (fim do dia em Brasília) ou com ativo diferente de true, nada aparece.
- * Sem porcentagem, sem "aluguel" ou "venda" na oferta e "modelos selecionados" junto de todo preço.
- */
+/* Campanha configurável: reutiliza as faixas, selos e validade de kl-bf.js.
+ * Fonte única: window.KL_CAMPANHA. Sem preço por peça, sem alterar agenda ou tracking. */
 (function (root) {
   'use strict';
-
   var doc = root.document;
   var script = doc && doc.currentScript;
-  var ANCORA = { noiva: '/black-friday/#noiva', debutante: '/black-friday/#15-anos' };
-  var ROTULO = { noiva: 'Noiva', debutante: '15 anos' };
-
   function dinheiro(valor) {
     var n = Math.round(Number(valor));
     if (!isFinite(n) || n <= 0) return '';
@@ -46,51 +33,48 @@
     return d ? 'até ' + (d.dia < 10 ? '0' : '') + d.dia + '/' + (d.mes < 10 ? '0' : '') + d.mes : '';
   }
 
-  function oferta(bf, tipo) {
-    var o = bf && bf[tipo];
-    if (!o || !dinheiro(o.de) || !dinheiro(o.por) || !(Number(o.por) < Number(o.de))) return null;
-    return {
-      tipo: tipo,
-      frase: String(o.frase || ''),
-      de: dinheiro(o.de),
-      por: dinheiro(o.por),
-      // Debutante: o preço é dos três vestidos juntos, nunca de um só.
-      preco: (tipo === 'debutante' ? '3 vestidos de ' : 'de ') + dinheiro(o.de) + ' por ' + dinheiro(o.por),
-      codigos: Array.isArray(o.codigos) ? o.codigos.map(function (c) { return String(c).trim().toUpperCase(); }) : [],
-      href: ANCORA[tipo]
-    };
+
+  function faixaPreco(f) {
+    if (!f || !Array.isArray(f.de) || !Array.isArray(f.por) || f.de.length !== 2 || f.por.length !== 2) return '';
+    if (!f.de.concat(f.por).every(function (n) { return !!dinheiro(n); }) ||
+        f.por.some(function (n, i) { return n >= f.de[i]; }) || f.de[0] > f.de[1] || f.por[0] > f.por[1]) return '';
+    return 'de ' + dinheiro(f.de[0]) + ' a ' + dinheiro(f.de[1]) + ' por ' + dinheiro(f.por[0]) + ' a ' + dinheiro(f.por[1]);
   }
 
-  function ofertaDoCodigo(bf, codigo) {
-    var c = String(codigo || '').trim().toUpperCase();
-    if (!c) return null;
-    var tipos = ['noiva', 'debutante'];
-    for (var i = 0; i < tipos.length; i++) {
-      var o = oferta(bf, tipos[i]);
-      if (o && o.codigos.indexOf(c) >= 0) return o;
-    }
-    return null;
+  function oferta(c, tipo) {
+    var o = c && c.ofertas && c.ofertas[tipo];
+    if (!o || !o.faixas || !o.faixas.length || !o.faixas.every(faixaPreco)) return null;
+    return Object.assign({}, o, { tipo: tipo });
   }
 
-  function textoSelo(o) {
-    return 'Black Friday · ' + o.preco + ' · modelos selecionados';
+  function ofertaDaCategoria(c, categoria) {
+    return Object.keys(c && c.ofertas || {}).map(function (tipo) { return oferta(c, tipo); })
+      .find(function (o) { return o && o.categoria === categoria; }) || null;
   }
 
+  function ofertaDoCodigo(c, codigo) {
+    var item = (root.KL_DATA || []).find(function (p) { return p.k === String(codigo || '').trim().toUpperCase(); });
+    return item ? ofertaDaCategoria(c, item.c) : null;
+  }
+
+  function textoSelo(c, o) {
+    return c.nome + ' · ' + o.rotulo + ' · consulte as faixas de aluguel';
+  }
   var CSS = [
-    '.kl-bf-faixa{--bf-ink:#2c2326;--bf-ruby:#722F37;--bf-gold:#C89F3C;--bf-vanilla:#F4E5C4;background:var(--bf-ink);color:var(--bf-vanilla);border-bottom:1px solid var(--bf-gold);padding:22px 24px}',
+    '.kl-bf-faixa{--bf-ink:#2c2326;--bf-ruby:#722F37;--bf-gold:#C89F3C;--bf-vanilla:#F4E5C4;background:#FBF7EF;color:var(--bf-ink);border-bottom:1px solid var(--bf-gold);padding:22px 24px}',
     '.kl-bf-faixa *{box-sizing:border-box}',
     '.kl-bf-faixa-caixa{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px 32px;flex-wrap:wrap}',
     '.kl-bf-faixa p{margin:0}',
     '.kl-bf-eyebrow{font-family:Questrial,system-ui,sans-serif;font-size:11.5px;letter-spacing:4px;text-transform:uppercase;color:var(--bf-gold);margin-bottom:6px!important}',
-    '.kl-bf-titulo{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(23px,2.6vw,30px);line-height:1.15;color:var(--bf-vanilla)}',
-    '.kl-bf-preco{font-family:Questrial,system-ui,sans-serif;font-size:clamp(15px,1.5vw,17px);letter-spacing:.6px;margin-top:6px!important;color:var(--bf-vanilla)}',
-    '.kl-bf-nota{font-family:Questrial,system-ui,sans-serif;font-size:12px;letter-spacing:1.2px;margin-top:4px!important;color:var(--bf-vanilla)}',
-    '.kl-bf-cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:13px 26px;border-radius:999px;background:var(--bf-ruby);color:var(--bf-vanilla)!important;border:1px solid var(--bf-gold);font-family:Questrial,system-ui,sans-serif;font-size:12px;letter-spacing:1.8px;text-transform:uppercase;text-decoration:none;white-space:nowrap}',
+    '.kl-bf-titulo{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(23px,2.6vw,30px);line-height:1.15;color:var(--bf-ink)}',
+    '.kl-bf-preco{font-family:Questrial,system-ui,sans-serif;font-size:clamp(15px,1.5vw,17px);letter-spacing:.6px;margin-top:6px!important;color:var(--bf-ink)}',
+    '.kl-bf-nota{font-family:Arapey,Georgia,serif;font-size:18px;line-height:1.4;margin-top:8px!important;color:var(--bf-ink)}',
+    '.kl-bf-cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:13px 26px;border-radius:999px;background:var(--bf-ruby);color:#F4E5C4!important;border:1px solid var(--bf-gold);font-family:Questrial,system-ui,sans-serif;font-size:12px;letter-spacing:1.8px;text-transform:uppercase;text-decoration:none;white-space:nowrap}',
     '.kl-bf-cta:hover{background:#5a242b}',
     '.kl-bf-cta:focus-visible,.kl-bf-item:focus-visible{outline:2px solid var(--bf-vanilla);outline-offset:3px}',
     '.kl-bf-faixa-home .kl-bf-faixa-caixa{display:block}',
     '.kl-bf-itens{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}',
-    '.kl-bf-item{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px;border:1px solid rgba(200,159,60,.55);border-radius:14px;color:var(--bf-vanilla)!important;text-decoration:none}',
+    '.kl-bf-item{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px;border:1px solid rgba(200,159,60,.55);border-radius:14px;color:var(--bf-ink)!important;text-decoration:none}',
     '.kl-bf-item:hover{border-color:var(--bf-gold)}',
     '.kl-bf-item .kl-bf-rotulo{display:block;font-family:Questrial,system-ui,sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--bf-gold);margin-bottom:4px}',
     '.kl-bf-item .kl-bf-titulo{display:block;font-size:clamp(20px,2.1vw,25px)}',
@@ -102,7 +86,7 @@
     '.kl-bf-selo{display:block;margin:2px 0 0;padding:6px 8px;background:#F4E5C4;color:#2c2326;border-left:2px solid #C89F3C;font-family:Questrial,system-ui,sans-serif;font-size:11px;line-height:1.4;letter-spacing:.3px;text-transform:none;font-style:normal;font-weight:400;overflow-wrap:anywhere}',
     '.kl-bf-selo b{color:#722F37;font-weight:400;letter-spacing:1.4px;text-transform:uppercase}',
     '.kl-bf-selo-peca{font-size:13px;padding:10px 12px;margin:14px 0 4px}',
-    '.kl-bf-selo-link{display:inline-block;margin:6px 0 10px;font-family:Questrial,system-ui,sans-serif;font-size:13px;letter-spacing:.4px;color:#722F37!important;text-decoration:underline;text-underline-offset:3px}',
+    '.kl-bf-faixa .kl-bf-faixa-caixa{display:block}.kl-bf-faixa .kl-bf-rotulo{font-family:Questrial,sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}.kl-bf-item{align-items:flex-start;min-width:0}.kl-bf-cta{color:#F4E5C4!important}.kl-bf-selo-link{display:inline-block;margin:6px 0 10px;font-family:Questrial,system-ui,sans-serif;font-size:13px;letter-spacing:.4px;color:#722F37!important;text-decoration:underline;text-underline-offset:3px}',
     '@media(max-width:560px){.kl-bf-selo{font-size:10.5px;padding:5px 7px}.kl-bf-selo-peca{font-size:12.5px;padding:9px 11px}}'
   ].join('\n');
 
@@ -121,287 +105,117 @@
     return e;
   }
 
-  function faixaSimples(bf, o) {
-    var sec = el('section', 'kl-bf-faixa kl-bf-faixa-' + o.tipo);
-    sec.setAttribute('aria-label', 'Black Friday Koisa Linda');
-    sec.setAttribute('data-kl-bf', o.tipo);
-    var caixa = el('div', 'kl-bf-faixa-caixa');
-    var texto = el('div', 'kl-bf-faixa-texto');
-    texto.appendChild(el('p', 'kl-bf-eyebrow', 'Black Friday · ' + ate(bf)));
-    if (o.frase) texto.appendChild(el('p', 'kl-bf-titulo', o.frase));
-    texto.appendChild(el('p', 'kl-bf-preco', 'De ' + o.de + ' por ' + o.por + '.'));
-    texto.appendChild(el('p', 'kl-bf-nota', 'Modelos selecionados · Barra da Tijuca e São Francisco'));
-    var cta = el('a', 'kl-bf-cta', 'Ver os modelos');
-    cta.href = o.href;
-    cta.setAttribute('data-kl-bf-click', o.tipo);
-    cta.setAttribute('aria-label', 'Ver os modelos da Black Friday de ' + (o.tipo === 'noiva' ? 'noiva' : '15 anos'));
-    caixa.appendChild(texto);
-    caixa.appendChild(cta);
-    sec.appendChild(caixa);
-    return sec;
+
+  function detalhes(c, o, caixa) {
+    caixa.appendChild(el('p', 'kl-bf-titulo', o.titulo));
+    o.faixas.forEach(function (f) {
+      caixa.appendChild(el('p', 'kl-bf-preco', f.rotulo + ': ' + faixaPreco(f) + '.'));
+    });
+    caixa.appendChild(el('p', 'kl-bf-nota', o.nota));
+    if (o.tipo === 'festa') caixa.appendChild(el('p', 'kl-bf-nota', c.festaSaoFrancisco));
   }
 
-  function faixaHome(bf, ofertas) {
-    var sec = el('section', 'kl-bf-faixa kl-bf-faixa-home');
-    sec.setAttribute('aria-label', 'Black Friday Koisa Linda');
-    sec.setAttribute('data-kl-bf', 'home');
+  function desenharFaixa(c, qual, antes) {
+    var lista = qual === 'home' ? Object.keys(c.ofertas).map(function (k) { return oferta(c, k); }).filter(Boolean) : [oferta(c, qual)].filter(Boolean);
+    if (!lista.length || !antes || !antes.parentNode) return;
+    estilo();
+    var sec = el('section', 'kl-bf-faixa kl-bf-faixa-' + qual);
+    sec.setAttribute('aria-label', c.nome);
+    sec.setAttribute('data-kl-campanha', qual);
     var caixa = el('div', 'kl-bf-faixa-caixa');
-    caixa.appendChild(el('p', 'kl-bf-eyebrow', 'Black Friday · ' + ate(bf) + ' · Barra da Tijuca e São Francisco'));
-    var itens = el('div', 'kl-bf-itens');
-    ofertas.forEach(function (o) {
-      var a = el('a', 'kl-bf-item');
-      a.href = o.href;
-      a.setAttribute('data-kl-bf-click', o.tipo);
-      var txt = el('span', 'kl-bf-item-texto');
-      txt.appendChild(el('span', 'kl-bf-rotulo', ROTULO[o.tipo]));
-      if (o.frase) txt.appendChild(el('span', 'kl-bf-titulo', o.frase));
-      txt.appendChild(el('span', 'kl-bf-preco', 'De ' + o.de + ' por ' + o.por + '.'));
-      txt.appendChild(el('span', 'kl-bf-nota', 'Modelos selecionados'));
-      a.appendChild(txt);
-      var seta = el('span', 'kl-bf-seta');
-      seta.appendChild(el('span', 'kl-bf-seta-texto', 'Ver os modelos'));
-      var flecha = el('span', 'kl-bf-flecha', '→');
-      flecha.setAttribute('aria-hidden', 'true');
-      seta.appendChild(flecha);
-      a.appendChild(seta);
-      itens.appendChild(a);
+    caixa.appendChild(el('p', 'kl-bf-eyebrow', c.nome + ' · ' + ate(c)));
+    var itens = el('div', qual === 'home' ? 'kl-bf-itens' : 'kl-bf-faixa-texto');
+    lista.forEach(function (o) {
+      var item = el('div', qual === 'home' ? 'kl-bf-item' : '');
+      var texto = el('div');
+      texto.appendChild(el('p', 'kl-bf-rotulo', o.rotulo));
+      detalhes(c, o, texto);
+      var a = el('a', 'kl-bf-selo-link', 'Ver a condição de Natal');
+      a.href = '/natal/#' + o.tipo;
+      texto.appendChild(a);
+      item.appendChild(texto);
+      itens.appendChild(item);
     });
     caixa.appendChild(itens);
+    caixa.appendChild(el('p', 'kl-bf-nota', c.regra));
     sec.appendChild(caixa);
-    return sec;
+    antes.parentNode.insertBefore(sec, antes);
   }
 
-  var MARCA = 'kl_bf_visita';
-
-  function lembrarVisita() {
-    try { root.sessionStorage.setItem(MARCA, '1'); } catch (e) {}
-  }
-
-  function veioDaBlackFriday(bf, loc, referrer, lembrou) {
+  function ocasiaoDaAgenda(c, loc) {
     var sp = new URLSearchParams(loc && loc.search || '');
-    if (/^kl_bf_/i.test(sp.get('utm_campaign') || '')) return true;
-    if (/^\/black-friday(\/|$)/.test(caminhoDe(referrer))) return true;
-    if (ofertaDoCodigo(bf, sp.get('modelo') || sp.get('codigo') || '')) return true;
-    return lembrou === true;
-  }
-
-  function caminhoDe(url) {
-    try {
-      var u = new URL(String(url || ''));
-      return /(^|\.)koisalinda\.com\.br$|^127\.0\.0\.1$|^localhost$/.test(u.hostname) ? u.pathname : '';
-    } catch (e) { return ''; }
-  }
-
-  function ocasiaoDaAgenda(bf, loc) {
-    var sp = new URLSearchParams(loc && loc.search || '');
-    var oc = String(sp.get('ocasiao') || sp.get('oc') || '').toLowerCase();
-    oc = { noivas: 'noiva', '15-anos': 'debutante', '15anos': 'debutante', debutantes: 'debutante' }[oc] || oc;
-    if (oc === 'noiva' || oc === 'debutante') return oc;
-    var o = ofertaDoCodigo(bf, sp.get('modelo') || sp.get('codigo') || '');
+    var oc = (sp.get('ocasiao') || sp.get('oc') || '').toLowerCase();
+    if (oc) return oc === 'noivas' ? 'noiva' : oc;
+    var o = ofertaDoCodigo(c, sp.get('modelo') || sp.get('codigo'));
     return o ? o.tipo : '';
   }
 
-  // Agenda: troca só o texto da faixa de preço, para quem veio da Black Friday.
-  function trocarFaixaDaAgenda(bf) {
-    var faixa = doc.querySelector('.kl-price-intro');
-    if (!faixa) return false;
-    var lembrou = false;
-    try { lembrou = root.sessionStorage.getItem(MARCA) === '1'; } catch (e) {}
-    if (!veioDaBlackFriday(bf, root.location, doc.referrer, lembrou)) return false;
-    lembrarVisita();
-    var tipo = ocasiaoDaAgenda(bf, root.location);
-    var noiva = oferta(bf, 'noiva');
-    var deb = oferta(bf, 'debutante');
-    var forte = el('strong');
-    var resto;
-    if (tipo === 'noiva' && noiva) {
-      forte.textContent = 'Black Friday: o vestido do seu sim de ' + noiva.de + ' por ' + noiva.por + '.';
-      resto = 'Modelos selecionados, ' + ate(bf) + ', na Barra da Tijuca e em São Francisco.';
-    } else if (tipo === 'debutante' && deb) {
-      forte.textContent = 'Black Friday: os três vestidos de debutante de ' + deb.de + ' por ' + deb.por + '.';
-      resto = 'Modelos selecionados, ' + ate(bf) + ', na Barra da Tijuca e em São Francisco.';
-    } else if (noiva && deb) {
-      forte.textContent = 'Black Friday, ' + ate(bf) + ', modelos selecionados.';
-      resto = 'Noiva de ' + noiva.de + ' por ' + noiva.por + ' · 15 anos, os três vestidos de ' + deb.de + ' por ' + deb.por + '.';
-    } else {
-      return false;
-    }
-    while (faixa.firstChild) faixa.removeChild(faixa.firstChild);
-    faixa.appendChild(forte);
-    faixa.appendChild(el('br'));
-    faixa.appendChild(doc.createTextNode(resto));
-    faixa.setAttribute('data-kl-bf', tipo || 'ambas');
-    return true;
+  function trocarFaixaDaAgenda(c) {
+    var alvo = doc.querySelector('.kl-price-intro');
+    var o = oferta(c, 'noiva');
+    if (!alvo || !o || ocasiaoDaAgenda(c, root.location) !== 'noiva') return;
+    alvo.textContent = '';
+    alvo.appendChild(el('strong', '', c.nome + ': ' + faixaPreco(o.faixas[0]) + '.'));
+    alvo.appendChild(el('br'));
+    alvo.appendChild(doc.createTextNode(c.regra + ' ' + c.lojas + '.'));
+    alvo.setAttribute('data-kl-campanha', 'agenda');
   }
 
-  function medirClique(evento) {
-    var alvo = evento.target && evento.target.closest && evento.target.closest('[data-kl-bf-click]');
-    if (!alvo) return;
-    lembrarVisita();
-    try {
-      var t = root.KLTracking;
-      if (t && typeof t.gaEvent === 'function') {
-        t.gaEvent('KL_BF_Click', { occasion: alvo.getAttribute('data-kl-bf-click'), ui_source: alvo.getAttribute('data-kl-bf-origem') || 'faixa' });
-      }
-    } catch (e) {}
+  function selo(c, o, extra, semLink) {
+    var p = el('p', 'kl-bf-selo' + (extra ? ' kl-bf-selo-peca' : ''));
+    var a = el(semLink ? 'span' : 'a', '', textoSelo(c, o));
+    if (!semLink) a.href = '/natal/#' + o.tipo;
+    a.style.color = 'inherit';
+    p.appendChild(a);
+    p.setAttribute('data-kl-campanha-selo', o.tipo);
+    return p;
   }
 
-  // /debutantes/: durante a Black Friday, os textos com "25%" mostram a oferta da Black. Só troca
-  // o que ainda diz 25%; depois de validoAte volta o texto da página (decisão sobre ele é do dono).
-  var ALVOS_DEBUTANTE = [
-    '.nf-debutante .nf-oferta strong',
-    '.nf-debutante #aluguel-e-condicoes h2',
-    '.nf-debutante #aluguel-e-condicoes .nf-linhas > div:first-child p'
-  ];
-
-  function esconderDebutanteAteTrocar() {
-    var s = doc.createElement('style');
-    s.id = 'kl-bf-debutante-espera';
-    s.textContent = ALVOS_DEBUTANTE.join(',') + '{visibility:hidden}';
-    (doc.head || doc.documentElement).appendChild(s);
-  }
-
-  function trocarDebutante(bf) {
-    var o = oferta(bf, 'debutante');
-    var textos = o ? [
-      'Os três vestidos de ' + o.de + ' por ' + o.por + ' · modelos selecionados',
-      'Black Friday: os três vestidos de ' + o.de + ' por ' + o.por + '.',
-      'De ' + o.de + ' por ' + o.por + ' nos modelos selecionados, ' + ate(bf) + '.'
-    ] : [];
-    ALVOS_DEBUTANTE.forEach(function (sel, i) {
-      var alvo = doc.querySelector(sel);
-      if (o && alvo && /\d\s*%/.test(alvo.textContent)) {
-        alvo.textContent = textos[i];
-        alvo.setAttribute('data-kl-bf', 'debutante');
-      }
-    });
-    var faq = doc.querySelectorAll('.nf-debutante details');
-    for (var i = 0; o && i < faq.length; i++) {
-      var resp = faq[i].querySelector('p');
-      if (resp && /\d\s*%/.test(resp.textContent)) {
-        resp.textContent = 'Na Black Friday, ' + ate(bf) + ', os três vestidos de debutante saem de ' + o.de + ' por ' + o.por + ' nos modelos selecionados.';
-        resp.setAttribute('data-kl-bf', 'debutante');
-      }
-    }
-    var espera = doc.getElementById('kl-bf-debutante-espera');
-    if (espera) espera.parentNode.removeChild(espera);
-  }
-
-  function desenharFaixa(bf, qual, antes) {
-    if (!antes || !antes.parentNode) return null;
-    var faixa = null;
-    if (qual === 'home') {
-      var lista = [oferta(bf, 'noiva'), oferta(bf, 'debutante')].filter(Boolean);
-      if (lista.length) faixa = faixaHome(bf, lista);
-    } else if (qual === 'noiva' || qual === 'debutante') {
-      var o = oferta(bf, qual);
-      if (o) faixa = faixaSimples(bf, o);
-    }
-    if (!faixa) return null;
+  function marcarTudo(c) {
     estilo();
-    antes.parentNode.insertBefore(faixa, antes);
-    faixa.addEventListener('click', medirClique);
-    if (qual === 'debutante') {
-      esconderDebutanteAteTrocar();
-      if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { trocarDebutante(bf); });
-      else trocarDebutante(bf);
-    }
-    return faixa;
-  }
-
-  function selo(o, classeExtra, tag) {
-    var s = el(tag || 'p', 'kl-bf-selo' + (classeExtra ? ' ' + classeExtra : ''));
-    s.setAttribute('data-kl-bf-selo', o.tipo);
-    s.appendChild(el('b', '', 'Black Friday'));
-    s.appendChild(doc.createTextNode(' · ' + o.preco + ' · modelos selecionados'));
-    return s;
-  }
-
-  function linkDaOferta(o, origem) {
-    var a = el('a', 'kl-bf-selo-link', 'Ver os modelos da Black Friday');
-    a.href = o.href;
-    a.setAttribute('data-kl-bf-click', o.tipo);
-    a.setAttribute('data-kl-bf-origem', origem);
-    a.addEventListener('click', medirClique);
-    return a;
-  }
-
-  function marcarCards(bf) {
-    // Catálogo: o card é montado no navegador a partir de kl-catalog-data.js (sem preço).
-    var cards = doc.querySelectorAll('.catalog-card[data-code]:not([data-kl-bf-ok])');
-    for (var i = 0; i < cards.length; i++) {
-      var card = cards[i];
+    doc.querySelectorAll('.catalog-card[data-code]:not([data-kl-bf-ok])').forEach(function (card) {
       card.setAttribute('data-kl-bf-ok', '1');
-      var o = ofertaDoCodigo(bf, card.getAttribute('data-code'));
+      var o = ofertaDoCodigo(c, card.getAttribute('data-code'));
       var meta = card.querySelector('.catalog-card-meta');
-      if (o && meta) meta.insertBefore(selo(o), meta.querySelector('button'));
-    }
-    // Páginas de estilo: cartões estáticos que levam à ficha /p/CODIGO.html.
-    var links = doc.querySelectorAll('a[href*="/p/"]:not([data-kl-bf-ok])');
-    for (var j = 0; j < links.length; j++) {
-      var a = links[j];
+      if (o && meta) meta.insertBefore(selo(c, o), meta.querySelector('button'));
+    });
+    // Static collection links have no category in their markup; their source page is bridal.
+    doc.querySelectorAll('a[href*="/p/"]:not([data-kl-bf-ok])').forEach(function (a) {
       a.setAttribute('data-kl-bf-ok', '1');
       var m = /\/p\/([A-Za-z0-9-]+)\.html(?:[?#]|$)/.exec(a.getAttribute('href') || '');
-      var oc = m && ofertaDoCodigo(bf, m[1]);
-      if (oc && a.querySelector('img')) a.appendChild(selo(oc, '', 'small'));
-    }
-  }
-
-  function marcarGaleria(bf) {
+      var o = m && ofertaDoCodigo(c, m[1]);
+      if (!o && doc.body.getAttribute('data-kl-page') === 'estilo') o = oferta(c, 'noiva');
+      if (o && a.querySelector('img')) a.appendChild(selo(c, o, false, true));
+    });
     var titulo = doc.getElementById('gallery-title');
     var codigo = doc.getElementById('gallery-code');
-    if (!titulo || !codigo) return;
-    var o = ofertaDoCodigo(bf, titulo.textContent);
-    var atual = doc.getElementById('kl-bf-galeria');
-    var chave = o ? o.tipo + ':' + titulo.textContent : '';
-    if (atual && atual.getAttribute('data-chave') === chave) return;
-    if (atual) atual.parentNode.removeChild(atual);
-    if (!o) return;
-    var caixa = el('div');
-    caixa.id = 'kl-bf-galeria';
-    caixa.setAttribute('data-chave', chave);
-    caixa.appendChild(selo(o, 'kl-bf-selo-peca'));
-    caixa.appendChild(linkDaOferta(o, 'galeria'));
-    codigo.parentNode.insertBefore(caixa, codigo.nextSibling);
-  }
-
-  function marcarPeca(bf) {
-    if (doc.getElementById('kl-bf-peca')) return;
-    // /p/CODIGO.html: página estática por peça, montada pelo build a partir da fonte em p/.
-    var corpo = doc.body;
-    var codigo = corpo && corpo.getAttribute('data-kl-page') === 'produto' ? corpo.getAttribute('data-kl-booking-code') : '';
-    var depois = codigo ? doc.querySelector('.peca h1') : null;
-    // /peca/?codigo=: ficha montada no navegador dentro de #app.
-    if (!depois) {
-      var app = doc.getElementById('app');
-      var cod = app && app.querySelector('.product .code');
-      if (cod) {
-        codigo = String(cod.textContent || '').replace(/^Código\s+/i, '');
-        depois = cod;
+    if (titulo && codigo) {
+      var og = ofertaDoCodigo(c, titulo.textContent) || ofertaDoCodigo(c, codigo.textContent.replace(/^Código\s*/i, ''));
+      var atual = doc.getElementById('kl-bf-galeria');
+      var chave = og ? og.tipo + ':' + titulo.textContent : '';
+      if (atual && atual.getAttribute('data-chave') !== chave) { atual.remove(); atual = null; }
+      if (og && !atual) {
+        var sg = selo(c, og, true); sg.id = 'kl-bf-galeria'; sg.setAttribute('data-chave', chave);
+        codigo.parentNode.insertBefore(sg, codigo.nextSibling);
       }
     }
-    var o = depois && ofertaDoCodigo(bf, codigo);
-    if (!o) return;
-    var caixa = el('div');
-    caixa.id = 'kl-bf-peca';
-    caixa.appendChild(selo(o, 'kl-bf-selo-peca'));
-    caixa.appendChild(linkDaOferta(o, 'peca'));
-    depois.parentNode.insertBefore(caixa, depois.nextSibling);
-  }
-
-  function marcarTudo(bf) {
-    estilo();
-    marcarCards(bf);
-    marcarGaleria(bf);
-    marcarPeca(bf);
-  }
-
-  function iniciarSelos(bf) {
-    var agendado = false;
-    function rodar() {
-      agendado = false;
-      marcarTudo(bf);
+    if (doc.getElementById('kl-bf-peca')) return;
+    var body = doc.body;
+    var depois = body.getAttribute('data-kl-page') === 'produto' ? doc.querySelector('.peca h1') : null;
+    var op = depois ? ofertaDaCategoria(c, body.getAttribute('data-kl-booking-category')) : null;
+    if (!depois) {
+      var cod = doc.querySelector('#app .product .code');
+      if (cod) { depois = cod; op = ofertaDoCodigo(c, cod.textContent.replace(/^Código\s+/i, '')); }
     }
+    if (depois && op) {
+      var sp = selo(c, op, true); sp.id = 'kl-bf-peca';
+      depois.parentNode.insertBefore(sp, depois.nextSibling);
+    }
+  }
+
+  function iniciarSelos(c) {
+    var agendado = false;
+    function rodar() { agendado = false; marcarTudo(c); }
     rodar();
     if (typeof root.MutationObserver !== 'function' || !doc.body) return;
     new root.MutationObserver(function () {
@@ -411,41 +225,38 @@
     }).observe(doc.body, { childList: true, subtree: true, characterData: true });
   }
 
-  var api = {
-    ativa: ativa,
-    oferta: oferta,
-    ofertaDoCodigo: ofertaDoCodigo,
-    textoSelo: textoSelo,
-    fimEmMs: fimEmMs,
-    ate: ate,
-    dinheiro: dinheiro,
-    veioDaBlackFriday: veioDaBlackFriday,
-    ocasiaoDaAgenda: ocasiaoDaAgenda
-  };
-  root.KLBlackFriday = api;
+  function pagina(c) {
+    var alvo = doc.getElementById('natal-ofertas');
+    if (!alvo) return;
+    estilo();
+    if (!ativa(c)) {
+      alvo.appendChild(el('p', '', 'A condição de Natal encerrou. Conheça o catálogo e consulte as lojas.'));
+      return;
+    }
+    alvo.appendChild(el('p', 'natal-regra', c.regra));
+    Object.keys(c.ofertas).forEach(function (tipo) {
+      var o = oferta(c, tipo);
+      if (!o) return;
+      var sec = el('section', 'natal-oferta'); sec.id = tipo;
+      sec.appendChild(el('h2', '', o.rotulo));
+      detalhes(c, o, sec);
+      var a = el('a', 'kl-bf-cta', o.cta); a.href = o.href;
+      sec.appendChild(a); alvo.appendChild(sec);
+    });
+  }
+
+  var api = { ativa: ativa, fimEmMs: fimEmMs, ate: ate, dinheiro: dinheiro, faixaPreco: faixaPreco,
+    oferta: oferta, ofertaDaCategoria: ofertaDaCategoria, ofertaDoCodigo: ofertaDoCodigo,
+    textoSelo: textoSelo, ocasiaoDaAgenda: ocasiaoDaAgenda };
+  root.KLCampanha = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (!doc) return;
-
-  var bf = root.KL_BF;
-  if (!ativa(bf)) return;
-
-  try {
-    if (/^kl_bf_/i.test(new URLSearchParams(root.location.search).get('utm_campaign') || '')) lembrarVisita();
-  } catch (e) {}
-
-  if (script && script.getAttribute('data-kl-bf-agenda')) {
-    trocarFaixaDaAgenda(bf);
-    return;
-  }
-
+  var c = root.KL_CAMPANHA;
+  if (script && script.hasAttribute('data-kl-campanha-pagina')) { pagina(c); return; }
+  if (!ativa(c)) return;
+  if (script && script.hasAttribute('data-kl-bf-agenda')) { trocarFaixaDaAgenda(c); return; }
   var qual = script && script.getAttribute('data-kl-bf-faixa');
-  if (qual) {
-    desenharFaixa(bf, qual, script);
-    return;
-  }
-  if (doc.readyState === 'loading') {
-    doc.addEventListener('DOMContentLoaded', function () { iniciarSelos(bf); });
-  } else {
-    iniciarSelos(bf);
-  }
+  if (qual) { desenharFaixa(c, qual, script); return; }
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { iniciarSelos(c); });
+  else iniciarSelos(c);
 }(typeof window !== 'undefined' ? window : globalThis));
