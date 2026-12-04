@@ -41,6 +41,26 @@
     return 'de ' + dinheiro(f.de[0]) + ' a ' + dinheiro(f.de[1]) + ' por ' + dinheiro(f.por[0]) + ' a ' + dinheiro(f.por[1]);
   }
 
+  // A mesma frase de faixaPreco, separada em "de ..." e "por ..." para a vitrine.
+  function partesPreco(f) {
+    if (!faixaPreco(f)) return null;
+    return { de: 'de ' + dinheiro(f.de[0]) + ' a ' + dinheiro(f.de[1]), por: 'por ' + dinheiro(f.por[0]) + ' a ' + dinheiro(f.por[1]) };
+  }
+
+  // Dias corridos que ainda valem, contando hoje (24/12 conta como 1). Zero quando encerrou.
+  function diasRestantes(bf, agora) {
+    if (!ativa(bf, agora)) return 0;
+    var t = typeof agora === 'number' ? agora : Date.now();
+    return Math.ceil((fimEmMs(bf) - t) / 864e5);
+  }
+
+  function textoPrazo(bf, agora) {
+    var d = diasRestantes(bf, agora);
+    if (d <= 0) return '';
+    if (d === 1) return 'Último dia para fechar com a condição de Natal.';
+    return 'Faltam ' + d + ' dias para fechar com a condição de Natal.';
+  }
+
   function oferta(c, tipo) {
     var o = c && c.ofertas && c.ofertas[tipo];
     if (!o || !o.faixas || !o.faixas.length || !o.faixas.every(faixaPreco)) return null;
@@ -61,32 +81,26 @@
     return c.nome + ' · ' + o.rotulo + ' · consulte as faixas de aluguel';
   }
   var CSS = [
-    '.kl-bf-faixa{--bf-ink:#2c2326;--bf-ruby:#722F37;--bf-gold:#C89F3C;--bf-vanilla:#F4E5C4;background:#FBF7EF;color:var(--bf-ink);border-bottom:1px solid var(--bf-gold);padding:22px 24px}',
+    '.kl-bf-faixa{--bf-ink:#2c2326;--bf-ruby:#722F37;--bf-gold:#C89F3C;--bf-vanilla:#F4E5C4;background:var(--bf-ruby);color:var(--bf-vanilla);border-bottom:1px solid var(--bf-gold)}',
     '.kl-bf-faixa *{box-sizing:border-box}',
-    '.kl-bf-faixa-caixa{max-width:1080px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:20px 32px;flex-wrap:wrap}',
-    '.kl-bf-faixa p{margin:0}',
-    '.kl-bf-eyebrow{font-family:Questrial,system-ui,sans-serif;font-size:11.5px;letter-spacing:4px;text-transform:uppercase;color:var(--bf-gold);margin-bottom:6px!important}',
-    '.kl-bf-titulo{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:500;font-size:clamp(23px,2.6vw,30px);line-height:1.15;color:var(--bf-ink)}',
-    '.kl-bf-preco{font-family:Questrial,system-ui,sans-serif;font-size:clamp(15px,1.5vw,17px);letter-spacing:.6px;margin-top:6px!important;color:var(--bf-ink)}',
-    '.kl-bf-nota{font-family:Arapey,Georgia,serif;font-size:18px;line-height:1.4;margin-top:8px!important;color:var(--bf-ink)}',
-    '.kl-bf-cta{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:13px 26px;border-radius:999px;background:var(--bf-ruby);color:#F4E5C4!important;border:1px solid var(--bf-gold);font-family:Questrial,system-ui,sans-serif;font-size:12px;letter-spacing:1.8px;text-transform:uppercase;text-decoration:none;white-space:nowrap}',
-    '.kl-bf-cta:hover{background:#5a242b}',
-    '.kl-bf-cta:focus-visible,.kl-bf-item:focus-visible{outline:2px solid var(--bf-vanilla);outline-offset:3px}',
-    '.kl-bf-faixa-home .kl-bf-faixa-caixa{display:block}',
-    '.kl-bf-itens{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}',
-    '.kl-bf-item{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 18px;border:1px solid rgba(200,159,60,.55);border-radius:14px;color:var(--bf-ink)!important;text-decoration:none}',
-    '.kl-bf-item:hover{border-color:var(--bf-gold)}',
-    '.kl-bf-item .kl-bf-rotulo{display:block;font-family:Questrial,system-ui,sans-serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--bf-gold);margin-bottom:4px}',
-    '.kl-bf-item .kl-bf-titulo{display:block;font-size:clamp(20px,2.1vw,25px)}',
-    '.kl-bf-item .kl-bf-preco,.kl-bf-item .kl-bf-nota{display:block}',
-    '.kl-bf-flecha{display:none}',
-    '.kl-bf-seta{flex:0 0 auto;font-family:Questrial,system-ui,sans-serif;font-size:11px;letter-spacing:1.6px;text-transform:uppercase;padding:11px 16px;border-radius:999px;background:var(--bf-ruby);border:1px solid var(--bf-gold);white-space:nowrap}',
-    '@media(max-width:760px){.kl-bf-faixa{padding:18px 20px}.kl-bf-faixa-caixa{gap:14px}.kl-bf-cta{width:100%}.kl-bf-itens{grid-template-columns:1fr;gap:10px}.kl-bf-item{padding:14px 14px}}',
-    '@media(max-width:560px){.kl-bf-seta{padding:0;width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;letter-spacing:0}.kl-bf-seta-texto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.kl-bf-flecha{display:inline}}',
+    '.kl-bf-faixa-link{display:flex;align-items:center;gap:16px 28px;max-width:1160px;margin:0 auto;padding:12px 24px;color:var(--bf-vanilla)!important;text-decoration:none}',
+    '.kl-bf-faixa-texto{flex:1 1 auto;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 28px}',
+    '.kl-bf-eyebrow{flex:0 0 auto;font-family:Questrial,system-ui,sans-serif;font-size:11px;line-height:1.5;letter-spacing:3px;text-transform:uppercase;color:var(--bf-vanilla)}',
+    '.kl-bf-eyebrow::before{content:"";display:inline-block;width:22px;height:1px;background:var(--bf-gold);vertical-align:middle;margin-right:10px}',
+    '.kl-bf-linhas{display:flex;flex-wrap:wrap;gap:2px 28px;min-width:0}',
+    '.kl-bf-linha{font-family:Questrial,system-ui,sans-serif;font-size:13px;line-height:1.4;letter-spacing:.2px;color:var(--bf-vanilla)}',
+    '.kl-bf-linha b{font-weight:400;font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-right:8px;color:var(--bf-vanilla)}',
+    '.kl-bf-por{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:500;font-size:19px;line-height:1.25;letter-spacing:0;margin-left:6px;color:#FBF7EF}',
+    '.kl-bf-faixa .kl-rs{font-family:Questrial,system-ui,sans-serif;font-style:normal;font-weight:400;font-size:.7em;letter-spacing:.04em;margin-right:.08em}',
+    '.kl-bf-ir{flex:0 0 auto;display:inline-flex;align-items:center;gap:10px;font-family:Questrial,system-ui,sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--bf-vanilla);border-bottom:1px solid var(--bf-gold);padding:6px 0}',
+    '.kl-bf-ir i{font-style:normal;font-size:14px;letter-spacing:0}',
+    '.kl-bf-faixa-link:hover .kl-bf-ir{color:#FBF7EF}',
+    '.kl-bf-faixa-link:focus-visible{outline:2px solid var(--bf-vanilla);outline-offset:-4px}',
+    '@media(max-width:899px){.kl-bf-faixa .kl-bf-so-largo{display:none}}',
+    '@media(max-width:760px){.kl-bf-faixa-link{padding:10px 20px;gap:14px}.kl-bf-faixa-texto{display:block}.kl-bf-eyebrow{display:block;font-size:10px;letter-spacing:2.4px}.kl-bf-linhas{display:block}.kl-bf-linha{display:block;font-size:12.5px;line-height:1.35}.kl-bf-linha+.kl-bf-linha{margin-top:4px}.kl-bf-linha b{font-size:10px;letter-spacing:1.6px;margin-right:6px}.kl-bf-por{display:block;margin:0;font-size:18px}.kl-bf-ir{border:1px solid var(--bf-gold);border-radius:50%;width:38px;height:38px;justify-content:center;padding:0}.kl-bf-ir span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}}',
     '.kl-bf-selo{display:block;margin:2px 0 0;padding:6px 8px;background:#F4E5C4;color:#2c2326;border-left:2px solid #C89F3C;font-family:Questrial,system-ui,sans-serif;font-size:11px;line-height:1.4;letter-spacing:.3px;text-transform:none;font-style:normal;font-weight:400;overflow-wrap:anywhere}',
     '.kl-bf-selo b{color:#722F37;font-weight:400;letter-spacing:1.4px;text-transform:uppercase}',
     '.kl-bf-selo-peca{font-size:13px;padding:10px 12px;margin:14px 0 4px}',
-    '.kl-bf-faixa .kl-bf-faixa-caixa{display:block}.kl-bf-faixa .kl-bf-rotulo{font-family:Questrial,sans-serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px}.kl-bf-item{align-items:flex-start;min-width:0}.kl-bf-cta{color:#F4E5C4!important}.kl-bf-selo-link{display:inline-block;margin:6px 0 10px;font-family:Questrial,system-ui,sans-serif;font-size:13px;letter-spacing:.4px;color:#722F37!important;text-decoration:underline;text-underline-offset:3px}',
     '@media(max-width:560px){.kl-bf-selo{font-size:10.5px;padding:5px 7px}.kl-bf-selo-peca{font-size:12.5px;padding:9px 11px}}'
   ].join('\n');
 
@@ -105,40 +119,54 @@
     return e;
   }
 
-
-  function detalhes(c, o, caixa) {
-    caixa.appendChild(el('p', 'kl-bf-titulo', o.titulo));
-    o.faixas.forEach(function (f) {
-      caixa.appendChild(el('p', 'kl-bf-preco', f.rotulo + ': ' + faixaPreco(f) + '.'));
+  // Preço em Playfair itálico: o "R$" vai reto, em Questrial (o cifrão itálico fica carregado no celular).
+  function elPreco(cls, texto) {
+    var e = el('span', cls);
+    String(texto).split('R$').forEach(function (parte, i) {
+      if (i) e.appendChild(el('span', 'kl-rs', 'R$'));
+      if (parte) e.appendChild(doc.createTextNode(parte));
     });
-    caixa.appendChild(el('p', 'kl-bf-nota', o.nota));
-    if (o.tipo === 'festa') caixa.appendChild(el('p', 'kl-bf-nota', c.festaSaoFrancisco));
+    return e;
   }
 
+
+  // Linha da faixa: "Noiva de R$ 990 a R$ 4.900 por R$ 840 a R$ 4.160", a mesma frase da oferta.
+  function linhaPreco(rotulo, f, extraCls) {
+    var p = partesPreco(f);
+    var linha = el('span', 'kl-bf-linha' + (extraCls ? ' ' + extraCls : ''));
+    linha.appendChild(el('b', '', rotulo));
+    linha.appendChild(el('span', 'kl-bf-de', p.de));
+    linha.appendChild(doc.createTextNode(' '));
+    linha.appendChild(elPreco('kl-bf-por', p.por));
+    return linha;
+  }
+
+  // Faixa curta e inteira clicável: não empurra a foto principal para fora da primeira tela.
   function desenharFaixa(c, qual, antes) {
-    var lista = qual === 'home' ? Object.keys(c.ofertas).map(function (k) { return oferta(c, k); }).filter(Boolean) : [oferta(c, qual)].filter(Boolean);
-    if (!lista.length || !antes || !antes.parentNode) return;
+    var tipo = qual === 'home' ? 'noiva' : qual;
+    var o = oferta(c, tipo);
+    if (!o || !antes || !antes.parentNode) return;
     estilo();
     var sec = el('section', 'kl-bf-faixa kl-bf-faixa-' + qual);
     sec.setAttribute('aria-label', c.nome);
     sec.setAttribute('data-kl-campanha', qual);
-    var caixa = el('div', 'kl-bf-faixa-caixa');
-    caixa.appendChild(el('p', 'kl-bf-eyebrow', c.nome + ' · ' + ate(c)));
-    var itens = el('div', qual === 'home' ? 'kl-bf-itens' : 'kl-bf-faixa-texto');
-    lista.forEach(function (o) {
-      var item = el('div', qual === 'home' ? 'kl-bf-item' : '');
-      var texto = el('div');
-      texto.appendChild(el('p', 'kl-bf-rotulo', o.rotulo));
-      detalhes(c, o, texto);
-      var a = el('a', 'kl-bf-selo-link', 'Ver a condição de Natal');
-      a.href = '/natal/#' + o.tipo;
-      texto.appendChild(a);
-      item.appendChild(texto);
-      itens.appendChild(item);
-    });
-    caixa.appendChild(itens);
-    caixa.appendChild(el('p', 'kl-bf-nota', c.regra));
-    sec.appendChild(caixa);
+    var a = el('a', 'kl-bf-faixa-link');
+    a.href = '/natal/#' + tipo;
+    var texto = el('span', 'kl-bf-faixa-texto');
+    texto.appendChild(el('span', 'kl-bf-eyebrow', (tipo === 'festa' ? 'Natal na Barra' : c.nome) + ' · ' + ate(c)));
+    var linhas = el('span', 'kl-bf-linhas');
+    if (tipo === 'festa') o.faixas.forEach(function (f) { linhas.appendChild(linhaPreco(f.rotulo, f)); });
+    else linhas.appendChild(linhaPreco(o.rotulo, o.faixas[0]));
+    var festa = qual === 'home' && oferta(c, 'festa');
+    if (festa) linhas.appendChild(linhaPreco('Festa · ' + festa.faixas[0].rotulo, festa.faixas[0], 'kl-bf-so-largo'));
+    texto.appendChild(linhas);
+    a.appendChild(texto);
+    var ir = el('span', 'kl-bf-ir');
+    ir.appendChild(el('span', '', qual === 'home' ? 'Ver ofertas' : 'Ver condição'));
+    var seta = el('i', '', '\u2192'); seta.setAttribute('aria-hidden', 'true');
+    ir.appendChild(seta);
+    a.appendChild(ir);
+    sec.appendChild(a);
     antes.parentNode.insertBefore(sec, antes);
   }
 
@@ -225,29 +253,51 @@
     }).observe(doc.body, { childList: true, subtree: true, characterData: true });
   }
 
+  function preencherOferta(c, o, caixa) {
+    caixa.textContent = '';
+    o.faixas.forEach(function (f) {
+      var p = partesPreco(f);
+      var bloco = el('p', 'nt-faixa');
+      bloco.appendChild(el('span', 'nt-faixa-rotulo', f.rotulo));
+      bloco.appendChild(el('span', 'nt-de', p.de));
+      bloco.appendChild(elPreco('nt-por', p.por));
+      caixa.appendChild(bloco);
+    });
+  }
+
+  // A página traz fotos e títulos no HTML; valores, prazo, regra e botões vêm daqui.
   function pagina(c) {
     var alvo = doc.getElementById('natal-ofertas');
     if (!alvo) return;
-    estilo();
     if (!ativa(c)) {
-      alvo.appendChild(el('p', '', 'A condição de Natal encerrou. Conheça o catálogo e consulte as lojas.'));
+      alvo.textContent = '';
+      var fim = el('section', 'nt-encerrado');
+      fim.appendChild(el('h1', '', 'A condição de Natal encerrou.'));
+      var p = el('p', '', 'Conheça o catálogo e fale com a equipe das lojas. ');
+      var a = el('a', '', 'Ver o catálogo'); a.href = '/catalogo/';
+      p.appendChild(a); fim.appendChild(p); alvo.appendChild(fim);
       return;
     }
-    alvo.appendChild(el('p', 'natal-regra', c.regra));
     Object.keys(c.ofertas).forEach(function (tipo) {
       var o = oferta(c, tipo);
-      if (!o) return;
-      var sec = el('section', 'natal-oferta'); sec.id = tipo;
-      sec.appendChild(el('h2', '', o.rotulo));
-      detalhes(c, o, sec);
-      var a = el('a', 'kl-bf-cta', o.cta); a.href = o.href;
-      sec.appendChild(a); alvo.appendChild(sec);
+      var sec = doc.getElementById(tipo);
+      if (!sec) return;
+      if (!o) { sec.hidden = true; return; }
+      sec.querySelectorAll('[data-natal-oferta]').forEach(function (caixa) { preencherOferta(c, o, caixa); });
+      sec.querySelectorAll('[data-natal-nota]').forEach(function (n) {
+        n.textContent = o.nota + (tipo === 'festa' ? ' ' + c.festaSaoFrancisco : '');
+      });
+      sec.querySelectorAll('[data-natal-cta]').forEach(function (a) { a.href = o.href; a.textContent = o.cta; });
     });
+    alvo.querySelectorAll('[data-natal-regra]').forEach(function (n) { n.textContent = c.regra; });
+    alvo.querySelectorAll('[data-natal-prazo]').forEach(function (n) { n.textContent = textoPrazo(c); });
+    doc.documentElement.setAttribute('data-natal', 'ativo');
   }
 
   var api = { ativa: ativa, fimEmMs: fimEmMs, ate: ate, dinheiro: dinheiro, faixaPreco: faixaPreco,
     oferta: oferta, ofertaDaCategoria: ofertaDaCategoria, ofertaDoCodigo: ofertaDoCodigo,
-    textoSelo: textoSelo, ocasiaoDaAgenda: ocasiaoDaAgenda };
+    textoSelo: textoSelo, ocasiaoDaAgenda: ocasiaoDaAgenda, partesPreco: partesPreco,
+    diasRestantes: diasRestantes, textoPrazo: textoPrazo };
   root.KLCampanha = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
   if (!doc) return;
