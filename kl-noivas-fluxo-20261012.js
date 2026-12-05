@@ -940,6 +940,29 @@
     });
   }
 
+  /* 05/12/2026 · A frase do anúncio na página (pedido do Guilherme: testar a confiança da Jussara dentro da página).
+   * O link do anúncio pode trazer ?msg=j1|j2; o título do topo repete a frase daquele anúncio.
+   * Só frases do FATOS da KL; código desconhecido ou outra ocasião deixam a página como estava.
+   * Sem ?msg (e no anúncio J3), fica o título de sempre, que já é a frase da J3. */
+  var FRASES_DO_LINK = { noiva: {
+    j1: 'A Jussara desenha noivas há 32 anos.',
+    j2: 'Em 32 anos, nunca deixamos de entregar um vestido.'
+  } };
+  /* Com a j2 o título não cita a Jussara: o subtítulo diz quem é "ela". */
+  var SUB_DO_LINK = { j2: 'Escolha no acervo ou peça o seu vestido desenhado pela estilista Jussara Pessanha.' };
+  (function fraseDoLink() {
+    var msg = String(qsParam('msg')).toLowerCase();
+    var frases = FRASES_DO_LINK[OCASIAO] || {};
+    if (!Object.prototype.hasOwnProperty.call(frases, msg)) return;
+    var h1 = document.getElementById('nf-h1');
+    if (!h1) return;
+    h1.textContent = frases[msg];
+    h1.setAttribute('data-nf-msg', msg);
+    var sub = document.querySelector('.nf-hero-sub');
+    if (sub && SUB_DO_LINK[msg]) sub.textContent = SUB_DO_LINK[msg];
+    trackSchedule('KL_Flow_Message_From_Link', { message_variant: msg });
+  }());
+
   raiz.classList.add('nf-pronto-js');
   desenharPergunta(0);
   lerModeloDoLink();
