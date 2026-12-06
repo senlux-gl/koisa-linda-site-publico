@@ -119,8 +119,8 @@
     }
   }
 
-  var ROTULOS = ['', 'Passo 1 de 3 · Ocasião e unidade', 'Passo 2 de 3 · Dia e horário', 'Passo 3 de 3 · Seus dados', 'Pronto'];
-  var ROTULOS_D = ['', 'Passo 1 de 3 · Seus dados', 'Passo 2 de 3 · Ocasião e unidade', 'Passo 3 de 3 · Dia e horário', 'Pronto'];
+  var ROTULOS = ['', 'Passo 1 de 3 · Loja', 'Passo 2 de 3 · Dia e horário', 'Passo 3 de 3 · Seus dados', 'Pronto'];
+  var ROTULOS_D = ['', 'Passo 1 de 3 · Seus dados', 'Passo 2 de 3 · Loja', 'Passo 3 de 3 · Dia e horário', 'Pronto'];
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -381,20 +381,12 @@
     var title = document.getElementById('scheduleTitle');
     var desc = document.getElementById('scheduleDesc');
     if (!title || !desc) return;
-    if (estado.variante === 'd') {
-      if (eyebrow) eyebrow.textContent = 'Pré-agendamento com cuidado';
-      title.textContent = 'Sua história chega antes de você.';
-      desc.textContent = 'Conte seu momento e escolha quando vir. Nossa equipe acompanha você na escolha e na prova dos vestidos.';
-    } else if (estado.variante === 'b') {
-      if (eyebrow) eyebrow.textContent = 'Horários disponíveis por unidade';
-      title.textContent = 'Veja o melhor horário para sua prova';
-      desc.textContent = 'Escolha quando vir à loja. Nossa equipe acompanha você na escolha e na prova dos vestidos.';
-    } else {
-      if (eyebrow) eyebrow.textContent = 'Prova com hora marcada';
-      title.textContent = 'Agende sua prova de noiva ou debutante';
-      desc.textContent = 'Escolha sua prova em São Francisco, Niterói, ou na Barra da Tijuca, Rio de Janeiro. Veja os dias e horários disponíveis e confira a confirmação ao finalizar.';
-    }
+    var debutante = estado.ocasiao === 'debutante';
+    if (eyebrow) eyebrow.textContent = 'Prova com hora marcada';
+    title.textContent = debutante ? 'Marque a sua prova de 15 anos.' : 'Marque a sua prova de noiva.';
+    desc.textContent = 'Escolha a loja, o dia e o horário. A equipe acompanha você na prova.';
     document.body.setAttribute('data-schedule-variant', estado.variante || 'a');
+    document.body.setAttribute('data-kf-ocasiao', debutante ? 'debutante' : 'noiva');
   }
 
   function textoUnidade(k) {
@@ -510,35 +502,28 @@
 
   /* ── passo 1 ─────────────────────────────────────────────────────────────── */
   function passo1() {
-    var titulo = estado.variante === 'd' ? 'Agora escolha a prova e a unidade' : (estado.variante === 'b' ? 'Qual prova você quer reservar?' : 'Para quem é a prova?');
-    var sub = estado.variante === 'd'
-      ? 'Com seus dados já preenchidos, escolha onde você quer provar. Depois mostramos horários reais para pedir a reserva.'
-      : (estado.variante === 'b'
-        ? 'Primeiro diga a ocasião e a unidade. Depois o site mostra horários reais para você pedir a reserva.'
-        : 'Noiva e debutante provam com hora marcada. Escolha as duas coisas abaixo e a agenda real da loja aparece na hora.');
+    // 06/12/2026: a agenda abre para noiva; quem vai fazer 15 anos troca no botão.
+    if (!estado.ocasiao) estado.ocasiao = 'noiva';
+    var debutante = estado.ocasiao === 'debutante';
+    var titulo = estado.variante === 'd' ? 'Agora escolha a loja' : 'Onde você quer provar?';
     var html = '<h2>' + titulo + '</h2>' +
-      '<p class="sub">' + sub + '</p>' +
-      '<div class="ab-plan" aria-label="Como funciona">' + (estado.variante === 'd' ? '<span>1 · seus dados</span><span>2 · escolha a prova</span><span>3 · peça o horário</span>' : '<span>1 · escolha ocasião e loja</span><span>2 · veja horários reais</span><span>3 · confira sua confirmação</span>') + '</div>' +
-      '<div class="grupos"><div class="grupo"><span class="rotulo">Ocasião</span><div class="escolhas">';
-    Object.keys(OCASIOES).forEach(function (k) {
-      html += '<button type="button" class="escolha" data-campo="ocasiao" data-valor="' + k + '" ' +
-        'aria-pressed="' + (estado.ocasiao === k ? 'true' : 'false') + '">' +
-        OCASIOES[k].nome + '<small>' + OCASIOES[k].detalhe + '</small></button>';
-    });
-    html += '</div></div><div class="grupo"><span class="rotulo">Unidade</span><div class="escolhas">';
+      '<div class="grupos kf-uma-coluna"><div class="grupo"><div class="escolhas">';
     Object.keys(LOJAS).forEach(function (k) {
       html += '<button type="button" class="escolha" data-campo="loja" data-valor="' + k + '" ' +
         'aria-pressed="' + (estado.loja === k ? 'true' : 'false') + '">' +
         LOJAS[k].nome + '<small>' + LOJAS[k].detalhe + '</small></button>';
     });
     // O aviso de visita livre vem DEPOIS do botão: ele é para quem não se
-    // reconheceu nas duas ocasiões acima, e no meio do caminho só empurrava a
+    // reconheceu nas duas ocasiões, e no meio do caminho só empurrava a
     // ação para fora da primeira tela.
     html += '</div></div></div><div class="acoes"><button type="button" class="btn forte" id="ir2"' +
-      (estado.ocasiao && estado.loja ? '' : ' disabled') + '>' + (estado.variante === 'b' ? 'Ver horários disponíveis' : 'Ver horários') + '</button></div>' +
+      (estado.loja ? '' : ' disabled') + '>Ver horários</button>' +
+      '<button type="button" class="escolha kf-outra-ocasiao" data-campo="ocasiao" data-valor="' + (debutante ? 'noiva' : 'debutante') + '">' +
+      (debutante ? 'Sou noiva' : 'Vou fazer 15 anos') + '</button></div>' +
       '<div class="aviso">É <b>madrinha, convidada, formanda, mãe da noiva ou terno</b>? Não precisa marcar horário: ' +
       '<a href="' + esc(ancoraDaPagina('sem-hora-marcada')) + '">é só chegar na loja</a> dentro do horário de funcionamento.</div>';
     cartao.innerHTML = html;
+    aplicarCopyVariante();
 
     cartao.querySelectorAll('.escolha').forEach(function (b) {
       b.addEventListener('click', function () {

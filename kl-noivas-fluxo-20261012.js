@@ -13,6 +13,9 @@
  *     de pixel e GA4 usam os mesmos nomes e parâmetros do trackSchedule do kl-agendar.js, para
  *     KL_Schedule_Request_Success com ocasiao=noiva contar na conversão da campanha.
  *
+ * 06/12/2026 · Telas no formato de formulário conversado: uma pergunta por tela, numerada, opções
+ * com letra (ou foto), avanço no toque, nome e WhatsApp em telas separadas. Envio e eventos iguais.
+ *
  * Nada aqui inventa escassez: o número vem da agenda da loja e some quando a agenda não responde.
  * As respostas do fluxo vão para o campo `notas` do pedido (campo que a porta do site já aceita
  * e repassa à Lara como style_notes). A faixa de casamento não vai em `data_evento`, que só
@@ -524,7 +527,10 @@
     }
     if (id === 'caminho') {
       if (valor === 'acervo') return ['Ajuste no ateliê e provas incluídos.'];
-      if (valor === 'desenhar') return ['Orçamento próprio, antes de contratar.'];
+      if (valor === 'desenhar') {
+        var prazo = estado.respostas.data;
+        return [prazo === '3m' || prazo === '6m' ? 'Vestido do zero pede no mínimo 6 meses. A loja avalia com você.' : 'Orçamento próprio, antes de contratar.'];
+      }
       return ['A consultora compara os dois com você.'];
     }
     if (id === 'loja' && l) return ['Consultora da loja, com hora marcada.'];
@@ -533,9 +539,8 @@
     }
     return [];
   }
-  /* Debutante: fala com a mãe e a filha, a menina no centro. Oferta de memory/lara/ofertas-ativas.json
-   * (chave debutante, 12/10): 25% em cada um fechando os três; ajuste no ateliê e provas incluídos.
-   * Acessórios e penteado saíram da página por decisão do Guilherme (12/10). Sem preço em reais nesta página (decisão do Guilherme). */
+  /* Debutante: fala com a mãe e a filha, a menina no centro. Sem porcentagem e sem preço nesta
+   * tela (06/12): quem fala de valor e condição é a loja. */
   function ganhosDebutante(id, valor, l) {
     if (id === 'data') {
       if (valor === '3m') return ['Acervo pronto: o caminho mais rápido.'];
@@ -543,9 +548,8 @@
       return ['A loja confere os vestidos para a data.'];
     }
     if (id === 'vestidos') {
-      if (valor === 'tres') return ['25% em cada um dos três.'];
-      if (valor === 'um') return ['Ajuste no ateliê e provas incluídos.'];
-      return ['Fechando os três, 25% em cada um.'];
+      if (valor === 'nao_sei') return ['A consultora ajuda vocês a decidir.'];
+      return ['Ajuste no ateliê e provas incluídos.'];
     }
     if (id === 'loja' && l) return ['Consultora da loja, com hora marcada.'];
     if (id === 'estilo') {
@@ -556,11 +560,7 @@
   }
   function itemDebutante(id, r, l) {
     if (id === 'data' && r.data) return r.data === 'sem_data' ? 'Prova antes da data' : 'Data conferida';
-    if (id === 'vestidos' && r.vestidos) {
-      if (r.vestidos === 'tres') return '25% em cada vestido';
-      if (r.vestidos === 'um') return 'Ajuste e provas incluídos';
-      return '25% fechando os três';
-    }
+    if (id === 'vestidos' && r.vestidos) return r.vestidos === 'nao_sei' ? 'Consultora para decidir' : 'Ajuste e provas incluídos';
     if (id === 'loja' && l) return l.un === 'sf' ? 'Consultora em São Francisco' : 'Consultora na Barra';
     if (id === 'estilo' && r.estilo) return r.estilo === 'nao_sei' ? 'Estilo escolhido na prova' : 'Vestidos ' + nomeEstilo() + ' separados';
     return '';
@@ -578,27 +578,87 @@
     if (id === 'estilo' && r.estilo && l) return r.estilo === 'nao_sei' ? 'Acervo de noivas separado' : 'Vestidos ' + nomeEstilo() + ' separados';
     return '';
   }
-  function cartaoSeparado(titulo) {
-    var itens = PERGUNTAS.map(function (p) { return itemCartao(p.id); }).filter(Boolean);
-    if (!itens.length) return '';
-    return '<aside class="nf-separado" aria-live="polite"><p class="nf-separado-t">' + esc(titulo || 'Separado para você') + '</p><ul>' +
-      itens.map(function (t) { return '<li>' + esc(t) + '</li>'; }).join('') + '</ul></aside>';
-  }
-
   /* ── desenho das telas ───────────────────────────────────────────────────── */
-  function progresso(i) {
-    return '<div class="nf-progresso"><span>' + (i + 1) + ' de 4</span><div class="nf-barra" aria-hidden="true"><i style="transform:scaleX(' + ((i + 1) / 4) + ')"></i></div></div>';
+  var TOTAL_TELAS = 7;
+  var LETRAS = 'ABCDEFGHIJ';
+  var FOTO = '/img/kl-estilo-';
+  var FOTO_V = '-20261206.webp';
+  var FOTOS_CAMINHO = { acervo: 'acervo', desenhar: 'jussara', ajuda: 'familia' };
+  var DETALHE_LOJA = { saofrancisco: 'Av. Presidente Roosevelt, 37', barra: 'Shopping Downtown, Bloco 8' };
+  /* A abertura da página (fotos e título) sai de cena a partir da pergunta 2. */
+  var palco = null;
+  for (var no = raiz.parentNode; no && no.classList; no = no.parentNode) {
+    if (no.classList.contains('kf-palco')) { palco = no; break; }
+  }
+  var telaAtual = '';
+
+  function foto(nome) {
+    return '<img class="kf-foto" src="' + FOTO + nome + FOTO_V + '" alt="" width="360" height="480" decoding="async">';
+  }
+  /* Número da tela e barra fina de progresso, como em um formulário conversado. */
+  function topo(n) {
+    return '<div class="nf-barra kf-barra" aria-hidden="true"><i style="transform:scaleX(' + (n / TOTAL_TELAS).toFixed(3) + ')"></i></div>';
+  }
+  function titulo(classe, n, texto) {
+    return '<h2 class="' + classe + ' kf-titulo" tabindex="-1"><span class="kf-num" aria-hidden="true">0' + n + ' →</span> <span class="kf-texto">' + esc(texto) + '</span></h2>';
+  }
+  /* Troca de tela: a nova entra de baixo. Redesenho da mesma tela não anima. */
+  function pintar(chave, html) {
+    var mudou = chave !== telaAtual;
+    telaAtual = chave;
+    corpo.innerHTML = '<div class="kf-tela' + (mudou && chave !== 'q0' ? ' kf-entra' : '') + '">' + html + '</div>';
+    if (palco) {
+      if (estado.passo > 0 || chave === 'cadastro' || chave === 'pronto') palco.classList.add('kf-andando');
+      else palco.classList.remove('kf-andando');
+    }
   }
   function focar(sel) {
     var n = corpo.querySelector(sel);
     if (n) { try { n.focus({ preventScroll: true }); } catch (e) {} }
   }
   function trazerParaVista() {
-    var topo = raiz.getBoundingClientRect().top;
-    if (topo < 0 || topo > window.innerHeight * 0.6) {
+    var alvo = palco || raiz;
+    var topoAlvo = alvo.getBoundingClientRect().top;
+    if (topoAlvo < -4 || topoAlvo > window.innerHeight * 0.35) {
       var reduzido = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: window.scrollY + topo - 90, behavior: reduzido ? 'auto' : 'smooth' });
+      var cab = document.querySelector('header');
+      window.scrollTo({ top: window.scrollY + topoAlvo - ((cab && cab.offsetHeight) || 0), behavior: reduzido ? 'auto' : 'smooth' });
     }
+  }
+
+  function conteudoDaOpcao(p, o, k) {
+    var letra = '<span class="kf-letra" aria-hidden="true">' + LETRAS.charAt(k) + '</span>';
+    var rotulo = '<span class="kf-rotulo">' + esc(o[1]) + '</span>';
+    if (OCASIAO === 'noiva' && p.id === 'estilo' && o[0] !== 'nao_sei') return foto(o[0]) + letra + rotulo;
+    if (OCASIAO === 'noiva' && p.id === 'caminho') return foto(FOTOS_CAMINHO[o[0]]) + letra + rotulo;
+    if (p.id === 'loja') {
+      return letra + '<span class="kf-rotulo">' + esc(o[1]) + '<span class="kf-sub">' + esc(DETALHE_LOJA[o[0]]) + '</span>' +
+        '<span class="kf-proximo" data-kf-proximo="' + o[0] + '"></span></span>';
+    }
+    return letra + rotulo;
+  }
+  function modeloDaLista(p) {
+    if (OCASIAO === 'noiva' && p.id === 'estilo') return 'galeria';
+    if (OCASIAO === 'noiva' && p.id === 'caminho') return 'linhas com-foto';
+    if (p.id === 'loja' || p.id === 'vestidos') return 'linhas';
+    return 'grade';
+  }
+  /* Na pergunta da loja, o próximo horário real de cada uma (só leitura da agenda). */
+  function mostrarProximos() {
+    Object.keys(LOJAS).forEach(function (chave) {
+      consultarAgenda(chave).then(function (d) {
+        var alvo = corpo.querySelector('[data-kf-proximo="' + chave + '"]');
+        var dias = diasNaJanela(d);
+        if (alvo && dias.length) alvo.textContent = 'Próxima prova: ' + (dias[0].rotulo || dias[0].data) + ', ' + hora(horariosDoDia(dias[0])[0]);
+      }).catch(function () {});
+    });
+  }
+
+  function avancar(i) {
+    medirFluxo('Advance', PERGUNTAS[i].id);
+    if (i < 3) desenharPergunta(i + 1); else desenharFinal();
+    focar(i < 3 ? '.nf-pergunta' : '.nf-final-t');
+    trazerParaVista();
   }
 
   function desenharPergunta(i) {
@@ -606,22 +666,22 @@
     var p = PERGUNTAS[i];
     medirFluxo('View', p.id);
     var atual = estado.respostas[p.id];
-    var html = progresso(i) + '<h2 class="nf-pergunta" tabindex="-1">' + esc(p.titulo) + '</h2>' +
-      '<div class="nf-opcoes' + (p.opcoes.length > 5 ? ' nf-opcoes-grade' : '') + '" role="group" aria-label="' + esc(p.titulo) + '">' +
-      p.opcoes.map(function (o) {
-        return '<button type="button" class="nf-op" data-kl-track-manual="true" data-nf-op="' + esc(o[0]) + '" aria-pressed="' + (atual === o[0] ? 'true' : 'false') + '">' + esc(o[1]) + '</button>';
+    var anterior = i > 0 ? PERGUNTAS[i - 1].id : '';
+    var ajuda = anterior && estado.respostas[anterior] && !(p.id === 'estilo' && fraseEscassez()) ? ganhos(anterior, estado.respostas[anterior]) : [];
+    var html = (i ? topo(i + 1) : '') + titulo('nf-pergunta', i + 1, p.titulo) +
+      (ajuda.length ? '<p class="kf-ajuda">' + esc(ajuda[0]) + '</p>' : '') +
+      (p.id === 'estilo' ? '<p class="nf-escassez kf-ajuda" data-nf-escassez' + (fraseEscassez() ? '' : ' hidden') + '>' + esc(fraseEscassez()) + '</p>' : '') +
+      '<div class="nf-opcoes kf-opcoes kf-' + modeloDaLista(p).split(' ').join(' kf-') + '" role="group" aria-label="' + esc(p.titulo) + '">' +
+      p.opcoes.map(function (o, k) {
+        var semFoto = p.id === 'estilo' && OCASIAO === 'noiva' && o[0] === 'nao_sei' ? ' kf-sem-foto' : '';
+        return '<button type="button" class="nf-op kf-op' + semFoto + '" data-kl-track-manual="true" data-nf-op="' + esc(o[0]) + '" aria-pressed="' + (atual === o[0] ? 'true' : 'false') + '">' + conteudoDaOpcao(p, o, k) + '</button>';
       }).join('') + '</div>';
-    if (atual) {
-      var g = ganhos(p.id, atual);
-      html += '<div class="nf-ganho" role="status">' + g.map(function (t) { return '<p>' + esc(t) + '</p>'; }).join('') +
-        (p.id === 'loja' ? '<p class="nf-escassez" data-nf-escassez' + (fraseEscassez() ? '' : ' hidden') + '>' + esc(fraseEscassez()) + '</p>' : '') +
-        (p.id === 'estilo' && estado.respostas.caminho !== 'desenhar' ? '<p><a class="nf-link" href="' + esc(linkEstilo()) + '">' + esc(textoLinkEstilo()) + '</a></p>' : '') +
-        '</div>' +
-        '<div class="nf-acoes"><button type="button" class="nf-btn" data-kl-track-manual="true" data-nf-seguir>' + (i === 3 ? 'Ver horários' : 'Continuar') + '</button></div>';
-    }
-    if (i > 0) html += '<button type="button" class="nf-voltar" data-kl-track-manual="true" data-nf-voltar>Voltar</button>';
-    if (i > 0) html += cartaoSeparado();
-    corpo.innerHTML = html;
+    var acoes = '';
+    if (atual) acoes += '<button type="button" class="nf-btn" data-kl-track-manual="true" data-nf-seguir>' + (i === 3 ? 'Ver horários' : 'OK') + '</button>';
+    if (i > 0) acoes += '<button type="button" class="nf-voltar" data-kl-track-manual="true" data-nf-voltar>← Voltar</button>';
+    if (acoes) html += '<div class="nf-acoes kf-acoes">' + acoes + '</div>';
+    pintar('q' + i, html);
+    if (p.id === 'loja') mostrarProximos();
 
     corpo.querySelectorAll('[data-nf-op]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -637,17 +697,29 @@
         }
         desenharPergunta(i);
         focar('[data-nf-seguir]');
+        /* Com data-nf-auto, o toque já avança (23% paravam no "Continuar"). A opção pisca antes. */
+        if (raiz.getAttribute('data-nf-auto') != null) {
+          var escolhida = corpo.querySelector('[data-nf-op="' + valor + '"]');
+          if (escolhida) escolhida.classList.add('kf-pisca');
+          setTimeout(function () {
+            if (estado.passo !== i || estado.respostas[p.id] !== valor) return;
+            avancar(i);
+          }, 360);
+        }
       });
     });
     var seguir = corpo.querySelector('[data-nf-seguir]');
-    if (seguir) seguir.addEventListener('click', function () {
-      medirFluxo('Advance', p.id);
-      if (i < 3) desenharPergunta(i + 1); else desenharFinal();
-      focar('.nf-pergunta, .nf-final-t');
-      trazerParaVista();
-    });
+    if (seguir) seguir.addEventListener('click', function () { avancar(i); });
     var voltar = corpo.querySelector('[data-nf-voltar]');
     if (voltar) voltar.addEventListener('click', function () { medirFluxo('Back', p.id); desenharPergunta(i - 1); focar('.nf-pergunta'); });
+  }
+
+  function resumoSeparado() {
+    var itens = PERGUNTAS.map(function (p) { return itemCartao(p.id); }).filter(Boolean);
+    if (!itens.length) return '';
+    var estilo = estado.respostas.estilo;
+    return '<aside class="kf-separado">' + (OCASIAO === 'noiva' && estilo && estilo !== 'nao_sei' ? foto(estilo) : '') +
+      '<div><p class="nf-separado-t">Separado para você</p><p>' + itens.map(esc).join('\u00a0· ') + '</p></div></aside>';
   }
 
   function desenharFinal() {
@@ -657,33 +729,31 @@
     var l = loja();
     var datas = estado.agenda ? tresDatas(estado.agenda) : [];
     var esperando = !estado.agenda && !estado.agendaFalhou;
-    // As datas vêm antes do cartão: no celular, o cartão de 4 itens empurrava os horários para fora da tela.
-    var html = '<h2 class="nf-final-t" tabindex="-1">Escolha o horário da sua prova.</h2>';
+    var html = topo(5) + titulo('nf-final-t', 5, 'Escolha o horário da sua prova.') +
+      '<p class="kf-ajuda">Loja ' + esc(l.nome) + '</p>';
 
     if (datas.length) {
       passoFluxo('5_datas_vistas', String(datas.length));
-      html += '<div class="nf-datas-bloco"><p class="nf-datas-t">Loja ' + esc(l.nome) + '</p>' +
-        '<div class="nf-datas">' + datas.map(function (d, k) {
-          return '<button type="button" class="nf-data" data-kl-track-manual="true" data-nf-data="' + k + '" data-nf-agendar="' + ROTA + '_fluxo_data">' +
-            '<span class="nf-data-tipo">' + esc(d.tipo) + '</span><span class="nf-data-dia">' + esc(d.rotulo) + '</span><span class="nf-data-hora">' + esc(hora(d.hora)) + '</span></button>';
+      html += '<div class="nf-datas kf-linhas">' + datas.map(function (d, k) {
+          return '<button type="button" class="nf-data kf-op" data-kl-track-manual="true" data-nf-data="' + k + '" data-nf-agendar="' + ROTA + '_fluxo_data">' +
+            '<span class="kf-letra" aria-hidden="true">' + LETRAS.charAt(k) + '</span>' +
+            '<span class="kf-rotulo"><span class="nf-data-dia">' + esc(d.rotulo) + '</span> <span class="nf-data-hora">' + esc(hora(d.hora)) + '</span><span class="kf-sub">' + esc(d.tipo) + '</span></span></button>';
         }).join('') + '</div>' +
-        '<p class="nf-outros"><a href="' + esc(linkAgenda(ROTA + '_fluxo_outros_horarios')) + '" data-nf-agendar="' + ROTA + '_fluxo_outros_horarios">Ver outros horários</a></p></div>';
+        '<p class="nf-outros"><a href="' + esc(linkAgenda(ROTA + '_fluxo_outros_horarios')) + '" data-nf-agendar="' + ROTA + '_fluxo_outros_horarios">Ver outros horários</a></p>';
     } else if (esperando) {
-      html += '<p class="nf-texto nf-carregando" role="status">Consultando a agenda da loja ' + esc(l.nome) + '…</p>';
+      html += '<p class="nf-texto nf-carregando" role="status">Consultando a agenda…</p>';
     } else {
       html += '<div class="nf-acoes"><a class="nf-btn" href="' + esc(linkAgenda(ROTA + '_fluxo_prova')) + '" data-nf-agendar="' + ROTA + '_fluxo_prova">Marcar minha prova</a></div>';
     }
 
-    html += '<div class="nf-alternativas">' +
+    html += resumoSeparado() + '<div class="nf-alternativas">' +
       '<a class="nf-link" target="_blank" rel="noopener" href="' + esc(linkWhats(mensagemWhats())) + '">Prefere conversar? WhatsApp da loja</a>';
     if (estado.respostas.caminho === 'desenhar') {
       html += '<a class="nf-link" href="/agendar/perfil/?rota=jussara&amp;ocasiao=noiva&amp;un=' + l.un + '">Análise do vestido com a Jussara</a>' +
         '<small>Reservada com sinal; o valor vem antes.</small>';
     }
-    html += '<a class="nf-link" href="' + esc(linkEstilo()) + '">' + esc(textoLinkEstilo()) + '</a></div>' +
-      cartaoSeparado() +
-      '<button type="button" class="nf-voltar" data-kl-track-manual="true" data-nf-voltar>Voltar</button>';
-    corpo.innerHTML = html;
+    html += '</div><div class="nf-acoes kf-acoes"><button type="button" class="nf-voltar" data-kl-track-manual="true" data-nf-voltar>← Voltar</button></div>';
+    pintar('horarios', html);
 
     corpo.querySelectorAll('[data-nf-data]').forEach(function (b) {
       b.addEventListener('click', function () {
@@ -693,42 +763,62 @@
         trackSchedule('KL_Schedule_Time_Select', { selected_day: d.data, period: d.hora < '12:00' ? 'manha' : 'tarde', date_option: d.opcao });
         passoFluxo('6_data_escolhida', d.data);
         desenharFormulario();
+        trazerParaVista();
       });
     });
     corpo.querySelector('[data-nf-voltar]').addEventListener('click', function () { desenharPergunta(3); focar('.nf-pergunta'); });
   }
 
+  /* Um formulário só, em duas telas: primeiro o nome, depois o WhatsApp. Nada é enviado entre as duas. */
   function desenharFormulario() {
     var l = loja(), d = estado.escolha;
     medirFluxo('View', 'cadastro');
     trackSchedule('KL_Schedule_Form_Start', {}, 'form:' + estado.respostas.loja + ':' + OCASIAO + ':' + d.data + ':' + d.hora);
     passoFluxo('7_formulario');
-    corpo.innerHTML = '<h2 class="nf-final-t" tabindex="-1">Quem a loja vai esperar?</h2>' +
-      '<p class="nf-resumo"><b>' + esc(d.rotulo) + ', ' + esc(hora(d.hora)) + '</b> · ' + esc(l.nome) + '</p>' +
-      '<form class="nf-form" novalidate>' +
-      '<div class="nf-campo" data-c="nome"><label for="nf-nome">Nome</label><input id="nf-nome" type="text" autocomplete="name" maxlength="80" required></div>' +
-      '<div class="nf-campo" data-c="tel"><label for="nf-tel">WhatsApp com DDD</label>' +
+    pintar('cadastro', topo(6) + titulo('nf-final-t', 6, 'Como a loja chama você?') +
+      '<p class="nf-resumo kf-ajuda"><b>' + esc(d.rotulo) + ', ' + esc(hora(d.hora)) + '</b> · ' + esc(l.nome) + '</p>' +
+      '<form class="nf-form kf-form" novalidate data-etapa="nome">' +
+      '<div class="nf-campo kf-so-nome" data-c="nome"><label for="nf-nome">Seu nome</label><input id="nf-nome" type="text" autocomplete="name" maxlength="80" required><small class="nf-erro">Escreva seu nome.</small></div>' +
+      '<div class="kf-so-tel"><div class="nf-campo" data-c="tel"><label for="nf-tel">WhatsApp com DDD</label>' +
       '<input id="nf-tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(21) 90000-0000" required><small class="nf-erro">Confira o número com DDD.</small></div>' +
-      '<label class="nf-mel" aria-hidden="true">Não preencha<input id="nf-mel" type="text" tabindex="-1" autocomplete="off"></label>' +
       '<label class="nf-aceite"><input id="nf-aceite" type="checkbox" required><span>Autorizo o uso do meu nome e WhatsApp para esta prova. <a href="/privacidade/" target="_blank" rel="noopener">Privacidade</a></span></label>' +
-      '<small class="nf-erro" id="nf-erro-aceite">Marque o aceite para enviar.</small>' +
-      '<div class="nf-acoes"><button type="submit" class="nf-btn" data-kl-track-manual="true" id="nf-enviar">Pedir este horário</button>' +
-      '<button type="button" class="nf-voltar" data-kl-track-manual="true" data-nf-voltar>Trocar horário</button></div></form>';
+      '<small class="nf-erro" id="nf-erro-aceite">Marque o aceite para enviar.</small></div>' +
+      '<label class="nf-mel" aria-hidden="true">Não preencha<input id="nf-mel" type="text" tabindex="-1" autocomplete="off"></label>' +
+      '<div class="nf-acoes kf-acoes"><button type="submit" class="nf-btn" data-kl-track-manual="true" id="nf-enviar">OK</button>' +
+      '<span class="kf-enter" aria-hidden="true">ou aperte Enter</span>' +
+      '<button type="button" class="nf-voltar" data-kl-track-manual="true" data-nf-voltar>← Voltar</button></div></form>');
+    var form = corpo.querySelector('form');
     var tel = corpo.querySelector('#nf-tel');
+    if (estado.lead.nome) corpo.querySelector('#nf-nome').value = estado.lead.nome;
     tel.addEventListener('input', function (ev) {
       var dg = ev.target.value.replace(/\D/g, '').slice(0, 11), s = dg;
       if (dg.length > 2) s = '(' + dg.slice(0, 2) + ') ' + dg.slice(2);
       if (dg.length > 7) s = '(' + dg.slice(0, 2) + ') ' + dg.slice(2, dg.length > 10 ? 7 : 6) + '-' + dg.slice(dg.length > 10 ? 7 : 6);
       ev.target.value = s;
     });
-    corpo.querySelector('[data-nf-voltar]').addEventListener('click', function () { desenharFinal(); focar('.nf-final-t'); });
-    corpo.querySelector('form').addEventListener('submit', enviar);
+    corpo.querySelector('[data-nf-voltar]').addEventListener('click', function () {
+      if (form.getAttribute('data-etapa') === 'tel') { etapaDoCadastro('nome'); return; }
+      desenharFinal(); focar('.nf-final-t');
+    });
+    form.addEventListener('submit', enviar);
     ['#nf-nome', '#nf-tel'].forEach(function (selector) {
       corpo.querySelector(selector).addEventListener('input', function () {
         trackSchedule('KL_Flow_Input_Start', { flow_step: 'cadastro', flow_action: 'input_start' }, 'input-start');
       });
     });
     focar('#nf-nome');
+  }
+
+  function etapaDoCadastro(etapa) {
+    var form = corpo.querySelector('form');
+    form.setAttribute('data-etapa', etapa);
+    var n = etapa === 'tel' ? 7 : 6;
+    var num = corpo.querySelector('.kf-num'), texto = corpo.querySelector('.kf-texto'), barra = corpo.querySelector('.kf-barra i');
+    if (num) num.textContent = '0' + n + ' →';
+    if (texto) texto.textContent = etapa === 'tel' ? 'Qual o seu WhatsApp?' : 'Como a loja chama você?';
+    if (barra) barra.style.transform = 'scaleX(' + (n / TOTAL_TELAS).toFixed(3) + ')';
+    corpo.querySelector('#nf-enviar').textContent = etapa === 'tel' ? 'Pedir este horário' : 'OK';
+    focar(etapa === 'tel' ? '#nf-tel' : '#nf-nome');
   }
 
   function marcarErro(campo, tem) {
@@ -742,12 +832,21 @@
     var nome = corpo.querySelector('#nf-nome').value.trim();
     var tel = corpo.querySelector('#nf-tel').value.replace(/\D/g, '');
     var aceite = corpo.querySelector('#nf-aceite').checked;
+    var form = corpo.querySelector('form');
+    if (form && form.getAttribute('data-etapa') === 'nome' && !tel) {
+      marcarErro('nome', nome.length < 2);
+      if (nome.length < 2) { focar('#nf-nome'); return; }
+      estado.lead.nome = nome;
+      etapaDoCadastro('tel');
+      return;
+    }
     var faltou = false;
     marcarErro('nome', nome.length < 2); if (nome.length < 2) faltou = true;
     marcarErro('tel', tel.length < 10 || tel.length > 11); if (tel.length < 10 || tel.length > 11) faltou = true;
     corpo.querySelector('#nf-erro-aceite').style.display = aceite ? 'none' : 'block';
     if (!aceite) faltou = true;
     if (faltou) {
+      if (form) etapaDoCadastro(nome.length < 2 ? 'nome' : 'tel');
       trackSchedule('KL_Flow_Validation_Error', { flow_step: 'cadastro', flow_action: 'validation_error', flow_choice: (nome.length < 2 ? 'nome_' : '') + (tel.length < 10 || tel.length > 11 ? 'telefone_' : '') + (!aceite ? 'aceite' : '') });
       var primeiro = corpo.querySelector('.nf-campo.erro input') || corpo.querySelector('#nf-aceite');
       if (primeiro) primeiro.focus();
@@ -821,11 +920,11 @@
   function falhaNoEnvio(nome) {
     var l = loja();
     var quando = quandoTexto();
-    corpo.innerHTML = '<h2 class="nf-final-t" tabindex="-1">Quase lá</h2>' +
+    pintar('falha', '<h2 class="nf-final-t kf-titulo" tabindex="-1">Quase lá</h2>' +
       '<p class="nf-texto">O pedido não saiu. Mande pelo WhatsApp, já com o horário.</p>' +
       '<div class="nf-acoes"><a class="nf-btn" target="_blank" rel="noopener" href="' +
       esc(linkWhats('Olá! Sou ' + nome + '. Vim pela página de ' + ROTA + ' do site e quero agendar uma prova de ' + DETALHE + ' na unidade ' + l.nome + ' em ' + quando + '. ' + notasDoFluxo() + '.')) +
-      '">Enviar pelo WhatsApp</a></div>';
+      '">Enviar pelo WhatsApp</a></div>');
     focar('.nf-final-t');
   }
 
@@ -839,13 +938,14 @@
       ? 'Olá! Acabei de confirmar uma prova pelo site da Koisa Linda para ' + quando + ' na unidade ' + l.nome + '. Tenho uma dúvida antes de ir.'
       : 'Olá! Acabei de pedir um horário de prova pelo site da Koisa Linda para ' + quando + ' na unidade ' + l.nome + '. Tenho uma dúvida sobre o agendamento.';
     passoFluxo('8_pedido_enviado', confirmado ? 'confirmed' : 'pending_approval');
-    corpo.innerHTML = '<div class="nf-pronto">' +
+    pintar('pronto', '<div class="nf-pronto">' +
       '<div class="nf-selo" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>' +
-      '<h2 class="nf-final-t" tabindex="-1">' + esc(confirmado ? 'Prova confirmada.' : 'Pedido enviado.') + '</h2>' +
+      '<h2 class="nf-final-t kf-titulo" tabindex="-1">' + esc(confirmado ? 'Prova confirmada.' : 'Pedido enviado.') + '</h2>' +
       '<p class="nf-quando">' + esc(quando) + ' · ' + esc(l.nome) + '</p>' +
       '<p class="nf-texto">' + (confirmado ? 'A loja espera você e já tem as suas respostas.' : 'A loja confirma pelo WhatsApp, já com as suas respostas.') + '</p>' +
+      '<p class="nf-texto">Você prova já com o sapato, da loja.' + (OCASIAO === 'noiva' ? ' Em geral são de 2 a 4 provas.' : '') + '</p>' +
       '<div class="nf-acoes"><a class="nf-btn" href="' + esc(linkEstilo()) + '">' + esc(textoLinkEstilo()) + '</a>' +
-      '<a class="nf-btn nf-btn-leve" target="_blank" rel="noopener" href="' + esc(linkWhats(duvida)) + '">Dúvidas no WhatsApp</a></div></div>';
+      '<a class="nf-btn nf-btn-leve" target="_blank" rel="noopener" href="' + esc(linkWhats(duvida)) + '">Dúvidas no WhatsApp</a></div></div>');
     var fichaUrl = String(c.ficha_url || '');
     if (confirmado && OCASIAO === 'noiva' && /^https:\/\/koisalinda\.com\.br\/noivas\/sua-prova\/#[a-f0-9]{64}$/.test(fichaUrl)) {
       var ficha = document.createElement('p');
@@ -961,6 +1061,76 @@
     var sub = document.querySelector('.nf-hero-sub');
     if (sub && SUB_DO_LINK[msg]) sub.textContent = SUB_DO_LINK[msg];
     trackSchedule('KL_Flow_Message_From_Link', { message_variant: msg });
+  }());
+
+  /* 06/12/2026 · Na /noivas/ nova, o formulário atende noiva e 15 anos (pedido do Guilherme:
+   * "fundo de noivas e debutantes"). O botão troca a ocasião, as perguntas e a agenda consultada;
+   * o pedido segue pelo mesmo caminho, com ocasiao=debutante quando for 15 anos. */
+  var botoesDeOcasiao = raiz.querySelectorAll('[data-nd-ocasiao]');
+  function textosDaOcasiao() {
+    (palco || raiz).querySelectorAll('[data-kf-' + OCASIAO + ']').forEach(function (n) { n.textContent = n.getAttribute('data-kf-' + OCASIAO); });
+  }
+  botoesDeOcasiao.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var nova = b.getAttribute('data-nd-ocasiao') === 'debutante' ? 'debutante' : 'noiva';
+      if (nova === OCASIAO) return;
+      OCASIAO = nova;
+      ROTA = OCASIAO === 'debutante' ? 'debutantes' : 'noivas';
+      DETALHE = OCASIAO === 'debutante' ? '15 anos' : 'vestido de noiva';
+      PERGUNTAS = OCASIAO === 'debutante' ? PERGUNTAS_DEBUTANTE : PERGUNTAS_NOIVA;
+      raiz.setAttribute('data-ocasiao', OCASIAO);
+      raiz.querySelectorAll('[data-nd-ocasiao]').forEach(function (x) {
+        x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+      });
+      var lojaAntes = estado.respostas.loja;
+      estado.respostas = {};
+      if (lojaAntes) estado.respostas.loja = lojaAntes;
+      estado.agenda = null; estado.agendaFalhou = false; estado.escolha = null;
+      consultas = {};
+      trackSchedule('KL_Flow_Occasion_Switch', { ocasiao: OCASIAO });
+      if (botoesDeOcasiao.length === 1) {
+        b.setAttribute('data-nd-ocasiao', OCASIAO === 'debutante' ? 'noiva' : 'debutante');
+        b.textContent = OCASIAO === 'debutante' ? 'Sou noiva' : 'Vou fazer 15 anos';
+      }
+      textosDaOcasiao();
+      desenharPergunta(0);
+      if (lojaAntes) buscarAgendaDaLoja();
+    });
+  });
+
+  /* Teclado: a letra da opção responde (computador). */
+  document.addEventListener('keydown', function (ev) {
+    if (!ev.key || ev.ctrlKey || ev.metaKey || ev.altKey || ev.key.length !== 1) return;
+    if (ev.target && /^(INPUT|TEXTAREA|SELECT)$/.test(ev.target.tagName || '')) return;
+    var r = raiz.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > window.innerHeight) return;
+    var k = 'abcdefghij'.indexOf(ev.key.toLowerCase());
+    var ops = corpo.querySelectorAll('.kf-op');
+    if (k > -1 && ops[k]) { ev.preventDefault(); ops[k].click(); }
+  });
+  /* Enquanto o funil está na tela, o chat e a barra fixa não cobrem as opções. */
+  if (palco && window.IntersectionObserver && document.body) {
+    new window.IntersectionObserver(function (itens) {
+      if (itens[itens.length - 1].isIntersecting) document.body.classList.add('kf-na-tela');
+      else document.body.classList.remove('kf-na-tela');
+    }, { rootMargin: '0px 0px -30% 0px' }).observe(palco);
+  }
+
+  /* Durante a campanha, o texto da página mostra o mesmo preço da faixa do topo. Depois volta sozinho. */
+  (function () {
+    var api = window.KLCampanha, c = window.KL_CAMPANHA;
+    if (!api || !api.ativa(c)) return;
+    var o = api.oferta(c, 'noiva');
+    if (!o) return;
+    var valor = api.dinheiro(o.faixas[0].por[0]) + ' a ' + api.dinheiro(o.faixas[0].por[1]);
+    var textos = {
+      titulo: 'No Natal, aluguel de ' + valor + ' por vestido.',
+      resposta: 'No Natal, de ' + valor + ' por vestido, conforme o modelo. A consultora confirma na prova. ' + c.regra
+    };
+    Array.prototype.forEach.call(document.querySelectorAll('[data-kf-preco]'), function (alvo) {
+      var t = textos[alvo.getAttribute('data-kf-preco')];
+      if (t) alvo.innerHTML = alvo.tagName === 'H2' ? t.replace(/R\$/g, '<span class="kl-rs">R$</span>') : t;
+    });
   }());
 
   raiz.classList.add('nf-pronto-js');

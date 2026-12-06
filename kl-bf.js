@@ -181,7 +181,7 @@
   function trocarFaixaDaAgenda(c) {
     var alvo = doc.querySelector('.kl-price-intro');
     var o = oferta(c, 'noiva');
-    if (!alvo || !o || ocasiaoDaAgenda(c, root.location) !== 'noiva') return;
+    if (!alvo || !o || (ocasiaoDaAgenda(c, root.location) || 'noiva') !== 'noiva') return;
     alvo.textContent = '';
     alvo.appendChild(el('strong', '', c.nome + ': ' + faixaPreco(o.faixas[0]) + '.'));
     alvo.appendChild(el('br'));
