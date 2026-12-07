@@ -294,6 +294,17 @@
     doc.documentElement.setAttribute('data-natal', 'ativo');
   }
 
+  // Texto da página que só vale durante a campanha: volta sozinho ao original quando ela encerra.
+  function trocarTextos() {
+    doc.querySelectorAll('[data-natal-texto]').forEach(function (n) {
+      n.textContent = n.getAttribute('data-natal-texto');
+      n.setAttribute('data-kl-campanha', 'texto');
+    });
+  }
+  function quandoPronto(fn) {
+    if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', fn);
+    else fn();
+  }
   var api = { ativa: ativa, fimEmMs: fimEmMs, ate: ate, dinheiro: dinheiro, faixaPreco: faixaPreco,
     oferta: oferta, ofertaDaCategoria: ofertaDaCategoria, ofertaDoCodigo: ofertaDoCodigo,
     textoSelo: textoSelo, ocasiaoDaAgenda: ocasiaoDaAgenda, partesPreco: partesPreco,
@@ -306,7 +317,7 @@
   if (!ativa(c)) return;
   if (script && script.hasAttribute('data-kl-bf-agenda')) { trocarFaixaDaAgenda(c); return; }
   var qual = script && script.getAttribute('data-kl-bf-faixa');
-  if (qual) { desenharFaixa(c, qual, script); return; }
+  if (qual) { desenharFaixa(c, qual, script); quandoPronto(trocarTextos); return; }
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', function () { iniciarSelos(c); });
   else iniciarSelos(c);
 }(typeof window !== 'undefined' ? window : globalThis));
