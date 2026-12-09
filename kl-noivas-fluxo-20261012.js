@@ -352,6 +352,16 @@
     });
   }
 
+  /* Cópia pelo servidor (API de Conversões, 09/12): o n8n não lê os cookies do site,
+     então o pedido leva _fbp, _fbc e a URL da página para a Meta casar com o pixel. */
+  function metaDoNavegador() {
+    function cookie(n) { try { var m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; } catch (e) { return ''; } }
+    var fbc = cookie('_fbc');
+    var fbclid = qsParam('fbclid');
+    if (!fbc && fbclid) fbc = 'fb.1.' + Date.now() + '.' + fbclid;
+    return { fbp: cookie('_fbp'), fbc: fbc, event_source_url: String(location.href || '').slice(0, 1000), measurement_mode: measurementMode() };
+  }
+
   function payloadPedido(nome, tel, honeypot) {
     return {
       nome: nome,
@@ -370,7 +380,8 @@
       preferencia_atendimento: '',
       formulario_primeiro: false,
       lead_id: estado.lead_id || (function () { try { return sessionStorage.getItem('kl_site_lead_id') || ''; } catch (e) { return ''; } })(),
-      sobrenome_confirmacao: honeypot || ''
+      sobrenome_confirmacao: honeypot || '',
+      meta: metaDoNavegador()
     };
   }
 
