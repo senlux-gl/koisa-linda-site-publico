@@ -127,7 +127,33 @@ header.kf-cab .mnav a:last-child{border-bottom:0}
 .kf-palco .kf-separado p{margin:0;font-size:15px;line-height:1.4;color:#F4E5C4}
 .kf-palco .kf-separado .nf-separado-t{font-family:'Questrial',sans-serif;font-size:10.5px;letter-spacing:2.6px;color:#C89F3C;margin:0 0 4px}
 
-/* cadastro: um campo por tela, só a linha */
+/* 09/12 · outros horários dentro do fluxo: dias em fichas, horários em grade */
+.kf-palco .nf-outros-btn{appearance:none;background:transparent;border:0;border-bottom:1px solid rgba(244,229,196,.45);padding:6px 0 2px;color:#F4E5C4;font-family:'Questrial',sans-serif;font-size:15px;cursor:pointer;min-height:40px}
+.kf-palco .nf-dias{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.kf-palco .nf-dia,.kf-palco .nf-hora{appearance:none;min-height:44px;padding:8px 13px;border:1px solid rgba(251,247,239,.34);border-radius:8px;background:rgba(251,247,239,.07);color:#FBF7EF;font-family:'Questrial',sans-serif;font-size:14px;cursor:pointer}
+.kf-palco .nf-dia[aria-pressed="true"]{background:#F4E5C4;border-color:#F4E5C4;color:#722F37}
+.kf-palco .nf-dia:not([aria-pressed="true"]):hover,.kf-palco .nf-hora:hover{background:rgba(251,247,239,.16)}
+.kf-palco .nf-horas-t{color:#C89F3C;margin:0 0 8px}
+.kf-palco .nf-horas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kf-palco .nf-hora{font-size:16px}
+.kf-palco .nf-dia:focus-visible,.kf-palco .nf-hora:focus-visible,.kf-palco .nf-outros-btn:focus-visible{outline:2px solid #F4E5C4;outline-offset:3px}
+/* 09/12 · clique sem pensar: a sugestão num botão grande, a alternativa em link pequeno */
+.kf-palco .nf-sugestao{min-height:76px;padding:14px 18px;background:#F4E5C4;border-color:#F4E5C4;color:#722F37;font-size:17px}
+.kf-palco .nf-sugestao:hover{background:#FBF7EF;border-color:#FBF7EF}
+.kf-palco .nf-sugestao .kf-letra{display:none}
+.kf-palco .nf-sugestao .kf-foto{border-radius:6px}
+.kf-palco .nf-data.nf-sugestao .kf-rotulo{display:flex;flex-direction:column;gap:4px}
+.kf-palco .nf-data.nf-sugestao .nf-data-dia{font-size:22px;color:#722F37}
+.kf-palco .nf-marcar{font-family:'Questrial',sans-serif;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#722F37}
+.kf-palco .nf-rodape{margin:26px 0 0;font-size:13px}
+.kf-palco .nf-rodape .nf-link{font-size:13px;color:rgba(244,229,196,.8);border-bottom-color:rgba(244,229,196,.3)}
+/* erro do pedido: logo acima do botão, com o WhatsApp já com o horário */
+.kf-palco .nf-envio-falhou{margin:12px 0 0;padding:12px 14px;border:1px solid #C89F3C;border-radius:8px;color:#FBF7EF;font-size:15.5px;line-height:1.45}
+.kf-palco .nf-envio-falhou[hidden]{display:none}
+.kf-palco .nf-envio-falhou p{margin:0 0 8px}
+.kf-palco .kf-form .nf-campo{margin-bottom:10px}
+
+/* cadastro: só a linha (09/12: nome, WhatsApp e aceite na mesma tela) */
 .kf-palco .kf-form[data-etapa="nome"] .kf-so-tel{display:none}
 .kf-palco .kf-form[data-etapa="tel"] .kf-so-nome{display:none}
 .kf-palco .nf-campo label{color:#F4E5C4;font-size:11.5px;letter-spacing:2.4px}
@@ -209,3 +235,6 @@ body[data-kl-page="agendar"] .kl-seo-crumbs{position:absolute!important;width:1p
 
 /* nas páginas do funil a trilha de navegação fica só para leitor de tela e busca */
 body[data-kl-page="noivas"] .kl-seo-crumbs,body[data-kl-page="debutantes"] .kl-seo-crumbs,body[data-kl-page="index"] .kl-seo-crumbs{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;margin:-1px;padding:0;border:0}
+.kf-palco .nf-outros-linha{color:rgba(244,229,196,.7);font-size:13px}
+.kf-palco .nf-sugestao .kf-sub{color:#722F37;opacity:.8}
+@media(max-width:899px){.kf-direto .kf-fotos{display:none}.kf-direto .kf-conteudo{padding-top:14px}}

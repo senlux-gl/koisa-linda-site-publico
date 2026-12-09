@@ -35,48 +35,57 @@
   var ROTA = OCASIAO === 'debutante' ? 'debutantes' : 'noivas';
   var DETALHE = OCASIAO === 'debutante' ? '15 anos' : 'vestido de noiva';
 
+  /* 09/12/2026 · Textos neutros das telas novas (outros horários, agenda fora do ar, cadastro numa
+   * tela só). A copy final vem de projects/koisa-linda/site/kl-funil-20261209/COPY.md: trocar aqui. */
+  /* Textos do fluxo da noiva (GATILHOS.md de kl-funil-20261209, conferidos no FATOS, 09/12). */
+  var TEXTOS = {
+    lojaTitulo: 'Onde você quer provar?',
+    lojaBarra: 'Barra da Tijuca',
+    lojaSf: 'São Francisco, Niterói',
+    caminhoTitulo: 'Como quer o seu vestido?',
+    caminhoSugerido: 'Alugar e ajustar no corpo',
+    caminhoSugeridoLinha: 'Ajuste no corpo e véu incluídos',
+    caminhoAlternativo: 'Desenhar do zero',
+    caminhoAlternativoLinha: 'Pede no mínimo 6 meses',
+    tituloHorario: function (chaveLoja) { return 'Próximo horário livre ' + (chaveLoja === 'barra' ? 'na Barra da Tijuca' : 'em São Francisco, Niterói'); },
+    horarioBotao: function (rotulo, h) { return rotulo + ', às ' + h; },
+    outros: 'Outro dia',
+    semHorario: 'Sem horário livre nos próximos 14 dias.',
+    outrosTitulo: 'Escolha o dia e o horário.',
+    outrosAjuda: 'Dias com horário livre nos próximos 14 dias.',
+    outrosHoras: 'Horários livres',
+    voltarDatas: '← Voltar às sugestões',
+    agendaFalhou: 'A agenda não abriu agora.',
+    tentarDeNovo: 'Tentar de novo',
+    whatsapp: 'Prefere conversar? WhatsApp da loja',
+    cadastroTitulo: 'Quem a loja vai esperar?',
+    enviar: 'Confirmar minha prova',
+    erroEnvio: 'O pedido não saiu. Tente de novo ou mande pelo WhatsApp, já com o horário.',
+    whatsappComHorario: 'Enviar pelo WhatsApp'
+  };
+
   var LOJAS = {
     saofrancisco: { un: 'sf', curto: 'São Francisco', nome: 'São Francisco', cidade: 'niteroi', whatsapp: '5521970858787' },
     barra: { un: 'barra', curto: 'Barra', nome: 'Barra da Tijuca', cidade: 'barra-da-tijuca', whatsapp: '5521966475383' }
   };
 
+  /* 09/12/2026 · Noiva em "clique sem pensar" (pedido do Guilherme): só a loja (pula se o link do
+   * anúncio traz ?un=) e o caminho, com o aluguel já sugerido num botão grande e o desenho como link
+   * pequeno (pula se o link traz ?modelo=). A data do casamento e o estilo saíram do caminho principal. */
   var PERGUNTAS_NOIVA = [
     {
-      id: 'data', titulo: 'Quando é o casamento?',
+      id: 'loja', titulo: TEXTOS.lojaTitulo,
       opcoes: [
-        ['3m', 'Até 3 meses', 'em até 3 meses'],
-        ['6m', '3 a 6 meses', 'de 3 a 6 meses'],
-        ['12m', '6 meses a 1 ano', 'de 6 meses a 1 ano'],
-        ['12m_mais', 'Mais de 1 ano', 'daqui a mais de 1 ano'],
-        ['sem_data', 'Sem data', 'ainda sem data']
+        ['barra', TEXTOS.lojaBarra, 'Barra'],
+        ['saofrancisco', TEXTOS.lojaSf, 'São Francisco']
       ]
     },
     {
-      id: 'caminho', titulo: 'Como quer o vestido?',
+      id: 'caminho', titulo: TEXTOS.caminhoTitulo, sugerida: 'acervo',
+      linhas: { acervo: TEXTOS.caminhoSugeridoLinha, desenhar: TEXTOS.caminhoAlternativoLinha },
       opcoes: [
-        ['acervo', 'Do acervo', 'escolher um vestido do acervo'],
-        ['desenhar', 'Desenhado pela Jussara', 'desenhar o meu vestido'],
-        ['ajuda', 'Me ajude a decidir', 'ajuda para decidir entre acervo e desenho']
-      ]
-    },
-    {
-      id: 'loja', titulo: 'Qual loja?',
-      opcoes: [
-        ['saofrancisco', 'São Francisco, Niterói', 'São Francisco'],
-        ['barra', 'Barra da Tijuca', 'Barra']
-      ]
-    },
-    {
-      id: 'estilo', titulo: 'Qual estilo?',
-      opcoes: [
-        ['princesa', 'Princesa', 'princesa'],
-        ['sereia', 'Sereia', 'sereia'],
-        ['corte-a', 'Corte A', 'corte A'],
-        ['com-manga', 'Com manga', 'com manga'],
-        ['renda', 'De renda', 'de renda'],
-        ['minimalista', 'Minimalista', 'minimalista'],
-        ['decote-v', 'Decote V', 'com decote V'],
-        ['nao_sei', 'Ainda não sei', 'ainda não sei']
+        ['acervo', TEXTOS.caminhoSugerido, 'alugar e ajustar no corpo'],
+        ['desenhar', TEXTOS.caminhoAlternativo, 'desenhar o vestido do zero']
       ]
     }
   ];
@@ -131,7 +140,10 @@
     lead_id: '',
     leadSalvo: false,
     lead: { nome: '', telefone: '' },
-    referencia: ''
+    referencia: '',
+    ultimoPasso: 'data',  // última tela vista, para a saída medida
+    destino: '',          // para onde a pessoa saiu do fluxo (whatsapp, agendar, jussara, pedido_enviado...)
+    tentativa: 0          // consultas seguidas da agenda que falharam
   };
 
   /* ── utilidades ─────────────────────────────────────────────────────────── */
@@ -145,6 +157,7 @@
     return p ? p.opcoes.filter(function (o) { return o[0] === valor; })[0] : null;
   }
   function loja() { return LOJAS[estado.respostas.loja] || null; }
+  function horaCurta(h) { return hora(h).replace(/h00$/, 'h'); }
   function hora(h) { return String(h || '').replace(/^0/, '').replace(':', 'h'); }
   function qsParam(nome) {
     try { return new URLSearchParams(location.search).get(nome) || ''; } catch (e) { return ''; }
@@ -204,13 +217,14 @@
         window.__klGA4EventQueue = window.__klGA4EventQueue || [];
         if (window.__klGA4EventQueue.length < 100) window.__klGA4EventQueue.push({ name: nome, params: params });
       }
-      if (params.measurement_mode !== 'qa' && typeof window.fbq === 'function') window.fbq('trackCustom', nome, params, params.event_id ? { eventID: params.event_id } : undefined);
+      if (params.measurement_mode !== 'qa' && !/^KL_Flow_(Exit|Leave)$/.test(nome) && typeof window.fbq === 'function') window.fbq('trackCustom', nome, params, params.event_id ? { eventID: params.event_id } : undefined);
     } catch (e) {}
   }
   function passoFluxo(step, valor) {
     trackSchedule(OCASIAO === 'debutante' ? 'KL_Debutantes_Flow_Step' : 'KL_Noivas_Flow_Step', { flow_step: step, value: valor || undefined });
   }
   function medirFluxo(action, step, choice) {
+    if (action === 'View') estado.ultimoPasso = step;
     trackSchedule('KL_Flow_' + action, { flow_action: action.toLowerCase(), flow_step: step, flow_choice: choice || undefined }, action === 'View' ? 'flowview:' + step : undefined);
   }
 
@@ -220,7 +234,32 @@
     if (!alvo) return;
     var un = alvo.getAttribute('data-nf-loja') || estado.respostas.loja || undefined;
     trackSchedule('KL_Schedule_Click', { ui_source: alvo.getAttribute('data-nf-agendar'), loja: un, store: un });
+    if ((alvo.tagName || '').toUpperCase() === 'A') marcarSaida('agendar');
   }, true);
+
+  /* 09/12/2026 · Medição sem buraco. Todo link que tira a pessoa do fluxo leva data-nf-saida="destino"
+   * e dispara KL_Flow_Leave (flow_step = tela onde estava, flow_choice = destino). Ao fechar ou trocar
+   * de aba, KL_Flow_Exit sai uma vez por página com a última tela vista e o destino (ou sem_destino).
+   * O ouvinte fica na janela, em captura, para rodar antes do envio em lote do gtag. */
+  function marcarSaida(destino) {
+    if (estado.destino !== 'pedido_enviado') estado.destino = destino;
+    medirFluxo('Leave', estado.ultimoPasso, destino);
+  }
+  document.addEventListener('click', function (ev) {
+    var alvo = ev.target && ev.target.closest ? ev.target.closest('[data-nf-saida]') : null;
+    if (alvo) marcarSaida(alvo.getAttribute('data-nf-saida'));
+  }, true);
+  var saiuMedido = false;
+  function medirSaida() {
+    if (saiuMedido) return;
+    saiuMedido = true;
+    var destino = estado.destino || (estado.agendaFalhou && /^(horarios|outros_horarios)$/.test(estado.ultimoPasso) ? 'agenda_erro' : 'sem_destino');
+    trackSchedule('KL_Flow_Exit', { flow_action: 'exit', flow_step: estado.ultimoPasso, flow_choice: destino, transport_type: 'beacon' });
+  }
+  if (window.addEventListener) {
+    window.addEventListener('pagehide', medirSaida, true);
+    window.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') medirSaida(); }, true);
+  }
 
   /* ── origem e cadastro: cópia fiel do kl-agendar.js ─────────────────────── */
   function attributionDoLead() {
@@ -389,17 +428,18 @@
   var consultas = {};
   function consultarAgenda(chaveLoja) {
     var existente = consultas[chaveLoja];
-    if (existente && Date.now() - existente.em < 30000) return existente.promise;
+    // Resposta boa vale 30 s; falha vale 10 s, para a tela da loja não repetir a consulta a cada toque.
+    if (existente && Date.now() - existente.em < (existente.falhou ? 10000 : 30000)) return existente.promise;
     var entrada = { em: Date.now() };
     var limite = new Promise(function (_, rejeita) { setTimeout(function () { rejeita(new Error('tempo')); }, 12000); });
     entrada.promise = Promise.race([
       fetch(API + '/horarios?loja=' + encodeURIComponent(chaveLoja) + '&ocasiao=' + OCASIAO, { method: 'GET', headers: { Accept: 'application/json' } })
-        .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('agenda indisponível')); }),
+        .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('http_' + r.status)); }, function () { throw new Error('rede'); }),
       limite
     ]).then(function (d) {
-      if (!d || d.ok !== true || !Array.isArray(d.dias)) throw new Error('agenda vazia');
+      if (!d || d.ok !== true || !Array.isArray(d.dias)) throw new Error('resposta_invalida');
       return d;
-    }).catch(function (e) { if (consultas[chaveLoja] === entrada) delete consultas[chaveLoja]; throw e; });
+    }).catch(function (e) { entrada.falhou = true; throw e; });
     consultas[chaveLoja] = entrada;
     return entrada.promise;
   }
@@ -414,58 +454,49 @@
     });
   }
   function horariosDoDia(d) { return (d.horarios && d.horarios.length) ? d.horarios : [].concat(d.manha || [], d.tarde || []); }
-  function contarHorarios(agenda) {
-    return diasNaJanela(agenda).reduce(function (n, d) { return n + horariosDoDia(d).length; }, 0);
-  }
-  /* O dia mais perto, um do meio e o mais longe, dias diferentes. Os horários variam para
-   * qualificar melhor: o mais perto no primeiro horário livre, o do meio à tarde e o mais
-   * longe no último horário da manhã. Sem horário daquele período, usa o primeiro livre. Sempre real. */
-  function primeiroDoPeriodo(d, periodo) {
-    var lista = horariosDoDia(d);
-    var filtro = lista.filter(function (h) { return periodo === 'tarde' ? h >= '12:00' : h < '12:00'; });
-    // de manhã, o último horário da manhã: assim não repete o primeiro horário da data mais próxima
-    if (periodo === 'manha') return filtro[filtro.length - 1] || lista[0];
-    return filtro[0] || lista[0];
-  }
-  function tresDatas(agenda) {
+  /* 09/12/2026 · Uma sugestão só: o horário livre mais próximo. O resto fica em "outro dia ou horário". */
+  function horarioSugerido(agenda) {
     var dias = diasNaJanela(agenda);
-    if (!dias.length) return [];
-    var idx = [0, Math.floor((dias.length - 1) / 2), dias.length - 1];
-    var periodos = ['primeiro', 'tarde', 'manha'];
-    var vistos = {}, out = [];
-    var rotulos = ['Mais próxima', 'No meio', 'Mais distante'];
-    idx.forEach(function (i, k) {
-      if (vistos[i]) return;
-      vistos[i] = true;
-      var d = dias[i];
-      var h = periodos[k] === 'primeiro' ? horariosDoDia(d)[0] : primeiroDoPeriodo(d, periodos[k]);
-      out.push({ data: d.data, hora: h, rotulo: d.rotulo || d.data, dia_semana: d.dia_semana || '', tipo: rotulos[k], opcao: ['proxima', 'meio', 'distante'][k] });
-    });
-    return out;
+    if (!dias.length) return null;
+    var d = dias[0];
+    return { data: d.data, hora: horariosDoDia(d)[0], rotulo: d.rotulo || d.data, dia_semana: d.dia_semana || '', opcao: 'sugestao' };
   }
-  var LIMITE_NUMERO = 15;
   function fraseEscassez() {
     var l = loja();
     if (!l || !estado.agenda) return '';
     var dias = diasNaJanela(estado.agenda);
     if (!dias.length) return '';
     var frase = 'Próximo horário livre: ' + (dias[0].rotulo || dias[0].data) + ', ' + hora(horariosDoDia(dias[0])[0]) + '.';
-    var n = contarHorarios(estado.agenda);
-    if (n < LIMITE_NUMERO) frase += ' ' + (n === 1 ? 'Resta 1 horário' : 'Restam ' + n + ' horários') + ' em 14 dias.';
     return frase;
   }
-  function buscarAgendaDaLoja() {
+  /* Se a agenda falha, tenta de novo sozinho uma vez (1,5 s depois). Se falhar de novo, a tela dos
+   * horários oferece "Tentar de novo" (um clique, uma consulta) antes do WhatsApp. Nunca em laço. */
+  var ESPERA_NOVA_TENTATIVA = 1500;
+  function buscarAgendaDaLoja(manual) {
     var chave = estado.respostas.loja;
     estado.agenda = null; estado.agendaFalhou = false;
+    if (!manual) estado.tentativa = 0;
+    else delete consultas[chave];  // nova tentativa: consulta de verdade, não a falha guardada
     return consultarAgenda(chave).then(function (d) {
       if (estado.respostas.loja !== chave) return;
       estado.agenda = d;
+      estado.tentativa = 0;
       trackSchedule('KL_Schedule_Slots_Loaded', { days_count: String(diasNaJanela(d).length) }, 'slots:' + chave + ':' + OCASIAO);
       atualizarEscassez();
-    }).catch(function () {
+    }).catch(function (e) {
       if (estado.respostas.loja !== chave) return;
+      estado.tentativa += 1;
+      var motivo = String((e && e.message) || 'erro').replace(/[^a-z0-9_]/gi, '_').slice(0, 30);
+      trackSchedule('KL_Schedule_Slots_Error', { flow_action: 'error', flow_step: estado.ultimoPasso, flow_choice: motivo + '_t' + estado.tentativa }, 'error:' + chave + ':' + OCASIAO + ':' + estado.tentativa);
+      if (estado.tentativa === 1 && !manual) {
+        setTimeout(function () {
+          if (estado.respostas.loja !== chave || estado.agenda) return;
+          medirFluxo('Retry', estado.ultimoPasso, 'auto');
+          buscarAgendaDaLoja(true);
+        }, ESPERA_NOVA_TENTATIVA);
+        return;
+      }
       estado.agendaFalhou = true;
-      trackSchedule('KL_Schedule_Slots_Error', {}, 'error:' + chave + ':' + OCASIAO);
       atualizarEscassez();
     });
   }
@@ -475,7 +506,7 @@
       n.textContent = frase;
       n.hidden = !frase;
     });
-    if (estado.passo === 4 && !estado.escolha) desenharFinal();
+    if (estado.passo >= PERGUNTAS.length && !estado.escolha && telaAtual === 'horarios') desenharFinal();
   }
 
   /* ── links ───────────────────────────────────────────────────────────────── */
@@ -569,28 +600,7 @@
     }
     return [];
   }
-  function itemDebutante(id, r, l) {
-    if (id === 'data' && r.data) return r.data === 'sem_data' ? 'Prova antes da data' : 'Data conferida';
-    if (id === 'vestidos' && r.vestidos) return r.vestidos === 'nao_sei' ? 'Consultora para decidir' : 'Ajuste e provas incluídos';
-    if (id === 'loja' && l) return l.un === 'sf' ? 'Consultora em São Francisco' : 'Consultora na Barra';
-    if (id === 'estilo' && r.estilo) return r.estilo === 'nao_sei' ? 'Estilo escolhido na prova' : 'Vestidos ' + nomeEstilo() + ' separados';
-    return '';
-  }
-  function itemCartao(id) {
-    var r = estado.respostas, l = loja();
-    if (OCASIAO === 'debutante') return itemDebutante(id, r, l);
-    if (id === 'data' && r.data) return r.data === 'sem_data' ? 'Prova antes da data' : 'Data conferida';
-    if (id === 'caminho' && r.caminho) {
-      if (r.caminho === 'acervo') return 'Ajuste e provas incluídos';
-      if (r.caminho === 'desenhar') return 'Desenho da Jussara';
-      return 'Consultora para decidir';
-    }
-    if (id === 'loja' && l) return l.un === 'sf' ? 'Consultora em São Francisco' : 'Consultora na Barra';
-    if (id === 'estilo' && r.estilo && l) return r.estilo === 'nao_sei' ? 'Acervo de noivas separado' : 'Vestidos ' + nomeEstilo() + ' separados';
-    return '';
-  }
   /* ── desenho das telas ───────────────────────────────────────────────────── */
-  var TOTAL_TELAS = 7;
   var LETRAS = 'ABCDEFGHIJ';
   var FOTO = '/img/kl-estilo-';
   var FOTO_V = '-20261206.webp';
@@ -602,13 +612,14 @@
     if (no.classList.contains('kf-palco')) { palco = no; break; }
   }
   var telaAtual = '';
+  var primeiraChave = 'q0';  // a primeira tela mostrada fica com a abertura da página
 
   function foto(nome) {
     return '<img class="kf-foto" src="' + FOTO + nome + FOTO_V + '" alt="" width="360" height="480" decoding="async">';
   }
   /* Número da tela e barra fina de progresso, como em um formulário conversado. */
   function topo(n) {
-    return '<div class="nf-barra kf-barra" aria-hidden="true"><i style="transform:scaleX(' + (n / TOTAL_TELAS).toFixed(3) + ')"></i></div>';
+    return '<div class="nf-barra kf-barra" aria-hidden="true"><i style="transform:scaleX(' + Math.min(1, n / totalTelas()).toFixed(3) + ')"></i></div>';
   }
   function titulo(classe, n, texto) {
     return '<h2 class="' + classe + ' kf-titulo" tabindex="-1"><span class="kf-num" aria-hidden="true">0' + n + ' →</span> <span class="kf-texto">' + esc(texto) + '</span></h2>';
@@ -617,9 +628,9 @@
   function pintar(chave, html) {
     var mudou = chave !== telaAtual;
     telaAtual = chave;
-    corpo.innerHTML = '<div class="kf-tela' + (mudou && chave !== 'q0' ? ' kf-entra' : '') + '">' + html + '</div>';
+    corpo.innerHTML = '<div class="kf-tela' + (mudou && chave !== primeiraChave ? ' kf-entra' : '') + '">' + html + '</div>';
     if (palco) {
-      if (estado.passo > 0 || chave === 'cadastro' || chave === 'pronto') palco.classList.add('kf-andando');
+      if (chave !== primeiraChave) palco.classList.add('kf-andando');
       else palco.classList.remove('kf-andando');
     }
   }
@@ -641,7 +652,7 @@
     var letra = '<span class="kf-letra" aria-hidden="true">' + LETRAS.charAt(k) + '</span>';
     var rotulo = '<span class="kf-rotulo">' + esc(o[1]) + '</span>';
     if (OCASIAO === 'noiva' && p.id === 'estilo' && o[0] !== 'nao_sei') return foto(o[0]) + letra + rotulo;
-    if (OCASIAO === 'noiva' && p.id === 'caminho') return foto(FOTOS_CAMINHO[o[0]]) + letra + rotulo;
+    if (OCASIAO === 'noiva' && p.id === 'caminho') return foto(FOTOS_CAMINHO[o[0]]) + letra + '<span class="kf-rotulo">' + esc(o[1]) + (p.linhas && p.linhas[o[0]] ? '<span class="kf-sub">' + esc(p.linhas[o[0]]) + '</span>' : '') + '</span>';
     if (p.id === 'loja') {
       return letra + '<span class="kf-rotulo">' + esc(o[1]) + '<span class="kf-sub">' + esc(DETALHE_LOJA[o[0]]) + '</span>' +
         '<span class="kf-proximo" data-kf-proximo="' + o[0] + '"></span></span>';
@@ -665,10 +676,60 @@
     });
   }
 
+  /* Tela pulada pelo link do anúncio (só noiva): loja com ?un=, caminho com ?modelo=. */
+  function pular(p) {
+    if (OCASIAO !== 'noiva' || !p) return false;
+    if (p.id === 'loja') return !!(UN_DO_LINK && LOJAS[UN_DO_LINK]);
+    if (p.id === 'caminho') return !!qsParam('modelo');
+    return false;
+  }
+  function visiveis() { return PERGUNTAS.filter(function (p) { return !pular(p); }); }
+  function numeroDaTela(id) {
+    var v = visiveis().map(function (p) { return p.id; });
+    if (id === 'horarios') return v.length + 1;
+    if (id === 'cadastro') return v.length + 2;
+    return v.indexOf(id) + 1;
+  }
+  function totalTelas() { return visiveis().length + 2; }
+  /* Nomes do passo no KL_Noivas_Flow_Step (noiva, 09/12) e no KL_Debutantes_Flow_Step (igual a antes). */
+  function nomePasso(qual) {
+    var noiva = { horario: '3_horario', cadastro: '4_cadastro', enviado: '5_pedido_enviado' };
+    var debutante = { horario: '6_data_escolhida', cadastro: '7_formulario', enviado: '8_pedido_enviado' };
+    return (OCASIAO === 'noiva' ? noiva : debutante)[qual];
+  }
+  /* Registra a resposta pulada como se a pessoa tivesse tocado, com flow_choice "<valor>_pulado". */
+  function registrarPulada(i) {
+    var p = PERGUNTAS[i];
+    if (p.id === 'caminho') estado.respostas.caminho = 'acervo';
+    var valor = estado.respostas[p.id];
+    medirFluxo('Answer', p.id, valor + '_pulado');
+    passoFluxo((i + 1) + '_' + p.id, valor);
+  }
+  function proxima(i) {
+    for (var j = i + 1; j < PERGUNTAS.length; j++) {
+      if (!pular(PERGUNTAS[j])) return j;
+      registrarPulada(j);
+    }
+    return -1;
+  }
+  function anteriorVisivel(i) {
+    for (var j = i - 1; j >= 0; j--) if (!pular(PERGUNTAS[j])) return j;
+    return -1;
+  }
+  function iniciar() {
+    var primeira = pular(PERGUNTAS[0]) ? (registrarPulada(0), proxima(0)) : 0;
+    primeiraChave = primeira < 0 ? 'horarios' : 'q' + primeira;
+    // Link do anúncio que já traz a loja: no celular a faixa de fotos sai, para o botão do horário caber sem rolar.
+    if (palco) palco.classList.toggle('kf-direto', primeira !== 0);
+    if (primeira < 0) { desenharFinal(); return; }
+    desenharPergunta(primeira);
+  }
+
   function avancar(i) {
     medirFluxo('Advance', PERGUNTAS[i].id);
-    if (i < 3) desenharPergunta(i + 1); else desenharFinal();
-    focar(i < 3 ? '.nf-pergunta' : '.nf-final-t');
+    var j = proxima(i);
+    if (j > -1) desenharPergunta(j); else desenharFinal();
+    focar(j > -1 ? '.nf-pergunta' : '.nf-final-t');
     trazerParaVista();
   }
 
@@ -677,19 +738,34 @@
     var p = PERGUNTAS[i];
     medirFluxo('View', p.id);
     var atual = estado.respostas[p.id];
+    var noiva = OCASIAO === 'noiva';
+    var n = numeroDaTela(p.id);
     var anterior = i > 0 ? PERGUNTAS[i - 1].id : '';
-    var ajuda = anterior && estado.respostas[anterior] && !(p.id === 'estilo' && fraseEscassez()) ? ganhos(anterior, estado.respostas[anterior]) : [];
-    var html = (i ? topo(i + 1) : '') + titulo('nf-pergunta', i + 1, p.titulo) +
+    var ajuda = !noiva && anterior && estado.respostas[anterior] && !(p.id === 'estilo' && fraseEscassez()) ? ganhos(anterior, estado.respostas[anterior]) : [];
+    var html = (n > 1 ? topo(n) : '') + titulo('nf-pergunta', n, p.titulo) +
       (ajuda.length ? '<p class="kf-ajuda">' + esc(ajuda[0]) + '</p>' : '') +
-      (p.id === 'estilo' ? '<p class="nf-escassez kf-ajuda" data-nf-escassez' + (fraseEscassez() ? '' : ' hidden') + '>' + esc(fraseEscassez()) + '</p>' : '') +
-      '<div class="nf-opcoes kf-opcoes kf-' + modeloDaLista(p).split(' ').join(' kf-') + '" role="group" aria-label="' + esc(p.titulo) + '">' +
-      p.opcoes.map(function (o, k) {
-        var semFoto = p.id === 'estilo' && OCASIAO === 'noiva' && o[0] === 'nao_sei' ? ' kf-sem-foto' : '';
-        return '<button type="button" class="nf-op kf-op' + semFoto + '" data-kl-track-manual="true" data-nf-op="' + esc(o[0]) + '" aria-pressed="' + (atual === o[0] ? 'true' : 'false') + '">' + conteudoDaOpcao(p, o, k) + '</button>';
-      }).join('') + '</div>';
+      (p.id === 'estilo' ? '<p class="nf-escassez kf-ajuda" data-nf-escassez' + (fraseEscassez() ? '' : ' hidden') + '>' + esc(fraseEscassez()) + '</p>' : '');
+    if (noiva && p.sugerida) {
+      /* Uma sugestão num botão grande; a alternativa vira link pequeno embaixo. */
+      var sug = p.opcoes.filter(function (o) { return o[0] === p.sugerida; })[0];
+      var alt = p.opcoes.filter(function (o) { return o[0] !== p.sugerida; });
+      html += '<div class="nf-opcoes kf-opcoes kf-linhas kf-com-foto" role="group" aria-label="' + esc(p.titulo) + '">' +
+        '<button type="button" class="nf-op kf-op nf-sugestao" data-kl-track-manual="true" data-nf-op="' + esc(sug[0]) + '" data-nf-modo="sugestao" aria-pressed="' + (atual === sug[0] ? 'true' : 'false') + '">' + conteudoDaOpcao(p, sug, 0) + '</button></div>' +
+        alt.map(function (o) {
+          return '<p class="nf-outros"><button type="button" class="nf-outros-btn" data-kl-track-manual="true" data-nf-op="' + esc(o[0]) + '" data-nf-modo="link">' + esc(o[1]) + (p.linhas && p.linhas[o[0]] ? '<span class="nf-outros-linha"> · ' + esc(p.linhas[o[0]]) + '</span>' : '') + '</button></p>';
+        }).join('');
+    } else {
+      html += '<div class="nf-opcoes kf-opcoes kf-' + modeloDaLista(p).split(' ').join(' kf-') + '" role="group" aria-label="' + esc(p.titulo) + '">' +
+        p.opcoes.map(function (o, k) {
+          var semFoto = p.id === 'estilo' && noiva && o[0] === 'nao_sei' ? ' kf-sem-foto' : '';
+          return '<button type="button" class="nf-op kf-op' + semFoto + '" data-kl-track-manual="true" data-nf-op="' + esc(o[0]) + '" data-nf-modo="botao" aria-pressed="' + (atual === o[0] ? 'true' : 'false') + '">' + conteudoDaOpcao(p, o, k) + '</button>';
+        }).join('') + '</div>';
+    }
+    var auto = noiva || raiz.getAttribute('data-nf-auto') != null;
+    var voltarPara = anteriorVisivel(i);
     var acoes = '';
-    if (atual) acoes += '<button type="button" class="nf-btn" data-kl-track-manual="true" data-nf-seguir>' + (i === 3 ? 'Ver horários' : 'OK') + '</button>';
-    if (i > 0) acoes += '<button type="button" class="nf-voltar" data-kl-track-manual="true" data-nf-voltar>← Voltar</button>';
+    if (atual && !noiva) acoes += '<button type="button" class="nf-btn" data-kl-track-manual="true" data-nf-seguir>' + (i === PERGUNTAS.length - 1 ? 'Ver horários' : 'OK') + '</button>';
+    if (voltarPara > -1) acoes += '<button type="button" class="nf-voltar" data-kl-track-manual="true" data-nf-voltar>← Voltar</button>';
     if (acoes) html += '<div class="nf-acoes kf-acoes">' + acoes + '</div>';
     pintar('q' + i, html);
     if (p.id === 'loja') mostrarProximos();
@@ -697,19 +773,22 @@
     corpo.querySelectorAll('[data-nf-op]').forEach(function (b) {
       b.addEventListener('click', function () {
         var valor = b.getAttribute('data-nf-op');
+        var modo = b.getAttribute('data-nf-modo') || 'botao';
         var mudouLoja = p.id === 'loja' && estado.respostas.loja !== valor;
         estado.respostas[p.id] = valor;
-        medirFluxo('Answer', p.id, valor);
+        // Noiva: flow_choice diz se aceitou a sugestão ou usou o link alternativo (acervo_sugestao, desenhar_link).
+        medirFluxo('Answer', p.id, noiva && p.sugerida ? valor + '_' + modo : valor);
         if (mudouLoja) { estado.escolha = null; }
         passoFluxo((i + 1) + '_' + p.id, valor);
         if (p.id === 'loja') {
           trackSchedule('KL_Schedule_Unit_Select', { field: 'loja', value: valor });
           if (mudouLoja || !estado.agenda) buscarAgendaDaLoja();
         }
+        /* Noiva: o toque já avança, sem botão OK. Debutante com data-nf-auto: a opção pisca e avança. */
+        if (noiva) { avancar(i); return; }
         desenharPergunta(i);
         focar('[data-nf-seguir]');
-        /* Com data-nf-auto, o toque já avança (23% paravam no "Continuar"). A opção pisca antes. */
-        if (raiz.getAttribute('data-nf-auto') != null) {
+        if (auto) {
           var escolhida = corpo.querySelector('[data-nf-op="' + valor + '"]');
           if (escolhida) escolhida.classList.add('kf-pisca');
           setTimeout(function () {
@@ -722,85 +801,137 @@
     var seguir = corpo.querySelector('[data-nf-seguir]');
     if (seguir) seguir.addEventListener('click', function () { avancar(i); });
     var voltar = corpo.querySelector('[data-nf-voltar]');
-    if (voltar) voltar.addEventListener('click', function () { medirFluxo('Back', p.id); desenharPergunta(i - 1); focar('.nf-pergunta'); });
+    if (voltar) voltar.addEventListener('click', function () { medirFluxo('Back', p.id); desenharPergunta(voltarPara); focar('.nf-pergunta'); });
   }
 
-  function resumoSeparado() {
-    var itens = PERGUNTAS.map(function (p) { return itemCartao(p.id); }).filter(Boolean);
-    if (!itens.length) return '';
-    var estilo = estado.respostas.estilo;
-    return '<aside class="kf-separado">' + (OCASIAO === 'noiva' && estilo && estilo !== 'nao_sei' ? foto(estilo) : '') +
-      '<div><p class="nf-separado-t">Separado para você</p><p>' + itens.map(esc).join('\u00a0· ') + '</p></div></aside>';
+  function linkWhatsSaida(texto, rotulo, classe) {
+    return '<a class="' + (classe || 'nf-link') + '" target="_blank" rel="noopener" data-nf-saida="whatsapp" href="' + esc(linkWhats(texto)) + '">' + esc(rotulo) + '</a>';
   }
 
+  function rodapeWhats() {
+    return '<p class="nf-rodape">' + linkWhatsSaida(mensagemWhats(), TEXTOS.whatsapp) + '</p>';
+  }
+
+  /* Tela do horário: UM botão grande com o horário livre mais próximo, já preenchido, e o link
+   * pequeno "outro dia ou horário". O WhatsApp fica só no rodapé, discreto. */
   function desenharFinal() {
-    estado.passo = 4;
+    estado.passo = PERGUNTAS.length;
     medirFluxo('View', 'horarios');
     estado.escolha = null;
-    var l = loja();
-    var datas = estado.agenda ? tresDatas(estado.agenda) : [];
+    var sugestao = estado.agenda ? horarioSugerido(estado.agenda) : null;
     var esperando = !estado.agenda && !estado.agendaFalhou;
-    var html = topo(5) + titulo('nf-final-t', 5, 'Escolha o horário da sua prova.') +
-      '<p class="kf-ajuda">Loja ' + esc(l.nome) + '</p>';
+    var html = topo(numeroDaTela('horarios')) + titulo('nf-final-t', numeroDaTela('horarios'), TEXTOS.tituloHorario(estado.respostas.loja));
 
-    if (datas.length) {
-      passoFluxo('5_datas_vistas', String(datas.length));
-      html += '<div class="nf-datas kf-linhas">' + datas.map(function (d, k) {
-          return '<button type="button" class="nf-data kf-op" data-kl-track-manual="true" data-nf-data="' + k + '" data-nf-agendar="' + ROTA + '_fluxo_data">' +
-            '<span class="kf-letra" aria-hidden="true">' + LETRAS.charAt(k) + '</span>' +
-            '<span class="kf-rotulo"><span class="nf-data-dia">' + esc(d.rotulo) + '</span> <span class="nf-data-hora">' + esc(hora(d.hora)) + '</span><span class="kf-sub">' + esc(d.tipo) + '</span></span></button>';
-        }).join('') + '</div>' +
-        '<p class="nf-outros"><a href="' + esc(linkAgenda(ROTA + '_fluxo_outros_horarios')) + '" data-nf-agendar="' + ROTA + '_fluxo_outros_horarios">Ver outros horários</a></p>';
+    if (sugestao) {
+      if (OCASIAO !== 'noiva') passoFluxo('5_datas_vistas', '1');
+      html += '<div class="nf-datas kf-linhas"><button type="button" class="nf-data kf-op nf-sugestao" data-kl-track-manual="true" data-nf-data="0" data-nf-agendar="' + ROTA + '_fluxo_data">' +
+        '<span class="kf-rotulo"><span class="nf-data-dia">' + esc(TEXTOS.horarioBotao(sugestao.rotulo, horaCurta(sugestao.hora))) + '</span></span></button></div>' +
+        '<p class="nf-outros"><button type="button" class="nf-outros-btn" data-kl-track-manual="true" data-nf-outros data-nf-agendar="' + ROTA + '_fluxo_outros_horarios">' + esc(TEXTOS.outros) + '</button></p>';
     } else if (esperando) {
       html += '<p class="nf-texto nf-carregando" role="status">Consultando a agenda…</p>';
+    } else if (estado.agenda) {
+      html += '<p class="nf-texto" role="status">' + esc(TEXTOS.semHorario) + '</p>';
     } else {
-      html += '<div class="nf-acoes"><a class="nf-btn" href="' + esc(linkAgenda(ROTA + '_fluxo_prova')) + '" data-nf-agendar="' + ROTA + '_fluxo_prova">Marcar minha prova</a></div>';
+      /* Agenda fora do ar depois da nova tentativa automática: primeiro "Tentar de novo", depois o WhatsApp. */
+      html += '<p class="nf-texto" role="status">' + esc(TEXTOS.agendaFalhou) + '</p>' +
+        '<div class="nf-acoes"><button type="button" class="nf-btn" data-kl-track-manual="true" data-nf-tentar>' + esc(TEXTOS.tentarDeNovo) + '</button></div>';
     }
-
-    html += resumoSeparado() + '<div class="nf-alternativas">' +
-      '<a class="nf-link" target="_blank" rel="noopener" href="' + esc(linkWhats(mensagemWhats())) + '">Prefere conversar? WhatsApp da loja</a>';
-    if (estado.respostas.caminho === 'desenhar') {
-      html += '<a class="nf-link" href="/agendar/perfil/?rota=jussara&amp;ocasiao=noiva&amp;un=' + l.un + '">Análise do vestido com a Jussara</a>' +
-        '<small>Reservada com sinal; o valor vem antes.</small>';
-    }
-    html += '</div><div class="nf-acoes kf-acoes"><button type="button" class="nf-voltar" data-kl-track-manual="true" data-nf-voltar>← Voltar</button></div>';
+    var voltarPara = anteriorVisivel(PERGUNTAS.length);
+    html += rodapeWhats() + (voltarPara > -1 ? '<div class="nf-acoes kf-acoes"><button type="button" class="nf-voltar" data-kl-track-manual="true" data-nf-voltar>← Voltar</button></div>' : '');
     pintar('horarios', html);
 
-    corpo.querySelectorAll('[data-nf-data]').forEach(function (b) {
+    var botao = corpo.querySelector('[data-nf-data]');
+    if (botao) botao.addEventListener('click', function () {
+      var d = sugestao;
+      d.ui = ROTA + '_fluxo_data';
+      estado.escolha = d;
+      medirFluxo('Answer', 'horarios', 'sugestao');
+      trackSchedule('KL_Schedule_Time_Select', { selected_day: d.data, period: d.hora < '12:00' ? 'manha' : 'tarde', date_option: 'sugestao' });
+      passoFluxo(nomePasso('horario'), 'sugestao');
+      desenharFormulario();
+      trazerParaVista();
+    });
+    var outros = corpo.querySelector('[data-nf-outros]');
+    if (outros) outros.addEventListener('click', function () { desenharOutros(0); focar('.nf-final-t'); trazerParaVista(); });
+    var tentar = corpo.querySelector('[data-nf-tentar]');
+    if (tentar) tentar.addEventListener('click', function () {
+      medirFluxo('Retry', 'horarios', 'manual');
+      buscarAgendaDaLoja(true);
+      desenharFinal();
+    });
+    var voltar = corpo.querySelector('[data-nf-voltar]');
+    if (voltar) voltar.addEventListener('click', function () { medirFluxo('Back', 'horarios'); desenharPergunta(voltarPara); focar('.nf-pergunta'); });
+  }
+
+  /* 09/12/2026 · "Ver outros horários" abre aqui dentro: todos os dias livres dos próximos 14 e os
+   * horários do dia escolhido. Antes mandava para o /agendar/ e a pessoa perdia as respostas. */
+  function desenharOutros(diaIdx) {
+    var dias = diasNaJanela(estado.agenda);
+    if (!dias.length) { desenharFinal(); return; }
+    var primeiraVez = telaAtual !== 'outros';
+    estado.passo = PERGUNTAS.length;
+    estado.escolha = null;
+    if (primeiraVez) medirFluxo('View', 'outros_horarios');
+    var dia = dias[diaIdx] || dias[0];
+    var html = topo(numeroDaTela('horarios')) + titulo('nf-final-t', numeroDaTela('horarios'), TEXTOS.outrosTitulo) +
+      '<p class="kf-ajuda">' + esc(TEXTOS.outrosAjuda) + '</p>' +
+      '<div class="nf-dias" role="group" aria-label="Dias">' + dias.map(function (d, k) {
+        return '<button type="button" class="nf-dia" data-kl-track-manual="true" data-nf-dia="' + k + '" aria-pressed="' + (d === dia ? 'true' : 'false') + '">' + esc(d.rotulo || d.data) + '</button>';
+      }).join('') + '</div>' +
+      '<p class="nf-separado-t nf-horas-t">' + esc(TEXTOS.outrosHoras) + ' · ' + esc(dia.rotulo || dia.data) + '</p>' +
+      '<div class="nf-horas" role="group" aria-label="' + esc(TEXTOS.outrosHoras) + '">' + horariosDoDia(dia).map(function (h) {
+        return '<button type="button" class="nf-hora" data-kl-track-manual="true" data-nf-hora="' + esc(h) + '">' + esc(hora(h)) + '</button>';
+      }).join('') + '</div>' +
+      rodapeWhats() +
+      '<div class="nf-acoes kf-acoes"><button type="button" class="nf-voltar" data-kl-track-manual="true" data-nf-voltar>' + esc(TEXTOS.voltarDatas) + '</button></div>';
+    pintar('outros', html);
+    corpo.querySelectorAll('[data-nf-dia]').forEach(function (b) {
       b.addEventListener('click', function () {
-        var d = datas[Number(b.getAttribute('data-nf-data'))];
-        estado.escolha = d;
-        medirFluxo('Answer', 'horarios', d.opcao);
-        trackSchedule('KL_Schedule_Time_Select', { selected_day: d.data, period: d.hora < '12:00' ? 'manha' : 'tarde', date_option: d.opcao });
-        passoFluxo('6_data_escolhida', d.data);
+        var k = Number(b.getAttribute('data-nf-dia'));
+        medirFluxo('Answer', 'outros_dia', 'd' + diasEntre(hojeSP(), dias[k].data));
+        desenharOutros(k);
+        focar('[data-nf-hora]');
+      });
+    });
+    corpo.querySelectorAll('[data-nf-hora]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var h = b.getAttribute('data-nf-hora');
+        var periodo = h < '12:00' ? 'manha' : 'tarde';
+        estado.escolha = { data: dia.data, hora: h, rotulo: dia.rotulo || dia.data, dia_semana: dia.dia_semana || '', opcao: 'outro_dia', ui: ROTA + '_fluxo_outros_horarios' };
+        medirFluxo('Answer', 'horarios', 'outro_dia');
+        medirFluxo('Answer', 'outros_horarios', periodo);
+        trackSchedule('KL_Schedule_Time_Select', { selected_day: dia.data, period: periodo, date_option: 'outro_dia' });
+        passoFluxo(nomePasso('horario'), 'outro_dia');
         desenharFormulario();
         trazerParaVista();
       });
     });
-    corpo.querySelector('[data-nf-voltar]').addEventListener('click', function () { desenharPergunta(3); focar('.nf-pergunta'); });
+    corpo.querySelector('[data-nf-voltar]').addEventListener('click', function () { medirFluxo('Back', 'outros_horarios'); desenharFinal(); focar('.nf-final-t'); });
   }
 
-  /* Um formulário só, em duas telas: primeiro o nome, depois o WhatsApp. Nada é enviado entre as duas. */
+  /* 09/12/2026 · Cadastro numa tela só: nome, WhatsApp e o aceite juntos, com o horário em cima.
+   * Antes eram duas telas e o aceite só aparecia na segunda. Nada é enviado antes do botão. */
   function desenharFormulario() {
     var l = loja(), d = estado.escolha;
     medirFluxo('View', 'cadastro');
-    trackSchedule('KL_Schedule_Form_Start', {}, 'form:' + estado.respostas.loja + ':' + OCASIAO + ':' + d.data + ':' + d.hora);
-    passoFluxo('7_formulario');
-    pintar('cadastro', topo(6) + titulo('nf-final-t', 6, 'Como a loja chama você?') +
-      '<p class="nf-resumo kf-ajuda"><b>' + esc(d.rotulo) + ', ' + esc(hora(d.hora)) + '</b> · ' + esc(l.nome) + '</p>' +
-      '<form class="nf-form kf-form" novalidate data-etapa="nome">' +
-      '<div class="nf-campo kf-so-nome" data-c="nome"><label for="nf-nome">Seu nome</label><input id="nf-nome" type="text" autocomplete="name" maxlength="80" required><small class="nf-erro">Escreva seu nome.</small></div>' +
-      '<div class="kf-so-tel"><div class="nf-campo" data-c="tel"><label for="nf-tel">WhatsApp com DDD</label>' +
-      '<input id="nf-tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(21) 90000-0000" required><small class="nf-erro">Confira o número com DDD.</small></div>' +
+    trackSchedule('KL_Schedule_Form_Start', { ui_source: d.ui }, 'form:' + estado.respostas.loja + ':' + OCASIAO + ':' + d.data + ':' + d.hora);
+    passoFluxo(nomePasso('cadastro'));
+    pintar('cadastro', topo(numeroDaTela('cadastro')) + titulo('nf-final-t', numeroDaTela('cadastro'), TEXTOS.cadastroTitulo) +
+      '<p class="nf-resumo kf-ajuda"><b>' + esc(TEXTOS.horarioBotao(d.rotulo, horaCurta(d.hora))) + '</b> · ' + esc(l.nome) + '</p>' +
+      '<form class="nf-form kf-form" novalidate data-etapa="tudo">' +
+      '<div class="nf-campo" data-c="nome"><label for="nf-nome">Seu nome</label><input id="nf-nome" type="text" name="name" autocomplete="name" autocapitalize="words" enterkeyhint="next" maxlength="80" required><small class="nf-erro">Escreva seu nome.</small></div>' +
+      '<div class="nf-campo" data-c="tel"><label for="nf-tel">WhatsApp com DDD</label>' +
+      '<input id="nf-tel" type="tel" name="tel" inputmode="tel" autocomplete="tel-national" enterkeyhint="send" maxlength="20" placeholder="(21) 90000-0000" required><small class="nf-erro">Confira o número com DDD.</small></div>' +
       '<label class="nf-aceite"><input id="nf-aceite" type="checkbox" required><span>Autorizo o uso do meu nome e WhatsApp para esta prova. <a href="/privacidade/" target="_blank" rel="noopener">Privacidade</a></span></label>' +
-      '<small class="nf-erro" id="nf-erro-aceite">Marque o aceite para enviar.</small></div>' +
+      '<small class="nf-erro" id="nf-erro-aceite">Marque o aceite para enviar.</small>' +
       '<label class="nf-mel" aria-hidden="true">Não preencha<input id="nf-mel" type="text" tabindex="-1" autocomplete="off"></label>' +
-      '<div class="nf-acoes kf-acoes"><button type="submit" class="nf-btn" data-kl-track-manual="true" id="nf-enviar">OK</button>' +
-      '<span class="kf-enter" aria-hidden="true">ou aperte Enter</span>' +
+      '<div class="nf-envio-falhou" data-nf-erro-envio hidden role="alert"></div>' +
+      '<div class="nf-acoes kf-acoes"><button type="submit" class="nf-btn" data-kl-track-manual="true" id="nf-enviar">' + esc(TEXTOS.enviar) + '</button>' +
       '<button type="button" class="nf-voltar" data-kl-track-manual="true" data-nf-voltar>← Voltar</button></div></form>');
     var form = corpo.querySelector('form');
     var tel = corpo.querySelector('#nf-tel');
     if (estado.lead.nome) corpo.querySelector('#nf-nome').value = estado.lead.nome;
+    if (estado.lead.telefone) tel.value = estado.lead.telefone;
     tel.addEventListener('input', function (ev) {
       var dg = ev.target.value.replace(/\D/g, '').slice(0, 11), s = dg;
       if (dg.length > 2) s = '(' + dg.slice(0, 2) + ') ' + dg.slice(2);
@@ -808,8 +939,9 @@
       ev.target.value = s;
     });
     corpo.querySelector('[data-nf-voltar]').addEventListener('click', function () {
-      if (form.getAttribute('data-etapa') === 'tel') { etapaDoCadastro('nome'); return; }
-      desenharFinal(); focar('.nf-final-t');
+      medirFluxo('Back', 'cadastro');
+      if (d.opcao === 'outro_dia') desenharOutros(0); else desenharFinal();
+      focar('.nf-final-t');
     });
     form.addEventListener('submit', enviar);
     ['#nf-nome', '#nf-tel'].forEach(function (selector) {
@@ -818,18 +950,6 @@
       });
     });
     focar('#nf-nome');
-  }
-
-  function etapaDoCadastro(etapa) {
-    var form = corpo.querySelector('form');
-    form.setAttribute('data-etapa', etapa);
-    var n = etapa === 'tel' ? 7 : 6;
-    var num = corpo.querySelector('.kf-num'), texto = corpo.querySelector('.kf-texto'), barra = corpo.querySelector('.kf-barra i');
-    if (num) num.textContent = '0' + n + ' →';
-    if (texto) texto.textContent = etapa === 'tel' ? 'Qual o seu WhatsApp?' : 'Como a loja chama você?';
-    if (barra) barra.style.transform = 'scaleX(' + (n / TOTAL_TELAS).toFixed(3) + ')';
-    corpo.querySelector('#nf-enviar').textContent = etapa === 'tel' ? 'Pedir este horário' : 'OK';
-    focar(etapa === 'tel' ? '#nf-tel' : '#nf-nome');
   }
 
   function marcarErro(campo, tem) {
@@ -843,21 +963,12 @@
     var nome = corpo.querySelector('#nf-nome').value.trim();
     var tel = corpo.querySelector('#nf-tel').value.replace(/\D/g, '');
     var aceite = corpo.querySelector('#nf-aceite').checked;
-    var form = corpo.querySelector('form');
-    if (form && form.getAttribute('data-etapa') === 'nome' && !tel) {
-      marcarErro('nome', nome.length < 2);
-      if (nome.length < 2) { focar('#nf-nome'); return; }
-      estado.lead.nome = nome;
-      etapaDoCadastro('tel');
-      return;
-    }
     var faltou = false;
     marcarErro('nome', nome.length < 2); if (nome.length < 2) faltou = true;
     marcarErro('tel', tel.length < 10 || tel.length > 11); if (tel.length < 10 || tel.length > 11) faltou = true;
     corpo.querySelector('#nf-erro-aceite').style.display = aceite ? 'none' : 'block';
     if (!aceite) faltou = true;
     if (faltou) {
-      if (form) etapaDoCadastro(nome.length < 2 ? 'nome' : 'tel');
       trackSchedule('KL_Flow_Validation_Error', { flow_step: 'cadastro', flow_action: 'validation_error', flow_choice: (nome.length < 2 ? 'nome_' : '') + (tel.length < 10 || tel.length > 11 ? 'telefone_' : '') + (!aceite ? 'aceite' : '') });
       var primeiro = corpo.querySelector('.nf-campo.erro input') || corpo.querySelector('#nf-aceite');
       if (primeiro) primeiro.focus();
@@ -879,7 +990,10 @@
 
   function enviarPayload(payload, botao, nome) {
     var d = estado.escolha;
-    trackSchedule('KL_Schedule_Request_Submit', { selected_day: d.data, selected_time: d.hora, form_first: 'no', has_profile: 'yes' });
+    var ui = d.ui || ROTA + '_fluxo_data';
+    var caixaErro = corpo.querySelector('[data-nf-erro-envio]');
+    if (caixaErro) caixaErro.hidden = true;
+    trackSchedule('KL_Schedule_Request_Submit', { selected_day: d.data, selected_time: d.hora, form_first: 'no', has_profile: 'yes', ui_source: ui });
     fetch(API + '/pedido', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -892,27 +1006,40 @@
           var receipt = requestReceipt(r.corpo, r.status);
           if (receipt) {
             var first = !window.KLTracking || !window.KLTracking.firstReceipt || window.KLTracking.firstReceipt('request', receipt);
-            trackSchedule(first ? 'KL_Schedule_Request_Success' : 'KL_Schedule_Request_Reused', { status: String(r.status), appointment_status: r.corpo.status, duplicate: r.corpo.duplicado ? 'yes' : 'no', flow_step: 'pedido_recebido', flow_action: 'receipt', event_id: 'request:' + receipt });
+            trackSchedule(first ? 'KL_Schedule_Request_Success' : 'KL_Schedule_Request_Reused', { ui_source: ui, status: String(r.status), appointment_status: r.corpo.status, duplicate: r.corpo.duplicado ? 'yes' : 'no', flow_step: 'pedido_recebido', flow_action: 'receipt', event_id: 'request:' + receipt });
           } else trackSchedule('KL_Schedule_Receipt_Unverified', { flow_step: 'pedido_recebido', flow_action: 'error' });
           return pronto(r.corpo);
         }
         if (r.status === 409) {
           delete consultas[estado.respostas.loja];
-          trackSchedule('KL_Schedule_Request_Conflict', { status: String(r.status) });
+          trackSchedule('KL_Schedule_Request_Conflict', { status: String(r.status), flow_step: 'cadastro', flow_choice: 'http_409', ui_source: ui });
           estado.agenda = null;
           buscarAgendaDaLoja();
           desenharFinal();
           return aviso((r.corpo && r.corpo.mensagem) || 'Esse horário acabou de ser reservado. Escolha outro.');
         }
-        botao.disabled = false; botao.textContent = 'Pedir este horário';
-        trackSchedule('KL_Schedule_Request_Error', { status: String(r.status) });
-        aviso((r.corpo && r.corpo.mensagem) || 'Não consegui registrar agora. Tente de novo em instantes.');
+        botao.disabled = false; botao.textContent = TEXTOS.tentarDeNovo;
+        trackSchedule('KL_Schedule_Request_Error', { status: String(r.status), flow_step: 'cadastro', flow_choice: 'http_' + r.status, ui_source: ui });
+        erroNoEnvio((r.corpo && r.corpo.mensagem) || TEXTOS.erroEnvio, nome);
       })
       .catch(function () {
         estado.enviando = false;
-        trackSchedule('KL_Schedule_Request_Network_Error', {});
+        trackSchedule('KL_Schedule_Request_Network_Error', { flow_step: 'cadastro', flow_choice: 'rede', ui_source: ui });
         falhaNoEnvio(nome);
       });
+  }
+
+  /* Erro do pedido (fora o 409): a mensagem fica logo acima do botão, que vira "Tentar de novo", com o
+   * WhatsApp já com o horário ao lado. A pessoa não perde o que digitou. */
+  function erroNoEnvio(msg, nome) {
+    var caixa = corpo.querySelector('[data-nf-erro-envio]');
+    if (!caixa) { aviso(msg); return; }
+    caixa.innerHTML = '<p>' + esc(msg) + '</p>' + linkWhatsSaida(mensagemComHorario(nome), TEXTOS.whatsappComHorario);
+    caixa.hidden = false;
+  }
+  function mensagemComHorario(nome) {
+    var l = loja();
+    return 'Olá! Sou ' + nome + '. Vim pela página de ' + ROTA + ' do site e quero agendar uma prova de ' + DETALHE + ' na unidade ' + l.nome + ' em ' + quandoTexto() + '. ' + notasDoFluxo() + '.';
   }
 
   function aviso(msg) {
@@ -929,13 +1056,10 @@
   }
 
   function falhaNoEnvio(nome) {
-    var l = loja();
-    var quando = quandoTexto();
+    medirFluxo('View', 'envio_falhou');
     pintar('falha', '<h2 class="nf-final-t kf-titulo" tabindex="-1">Quase lá</h2>' +
       '<p class="nf-texto">O pedido não saiu. Mande pelo WhatsApp, já com o horário.</p>' +
-      '<div class="nf-acoes"><a class="nf-btn" target="_blank" rel="noopener" href="' +
-      esc(linkWhats('Olá! Sou ' + nome + '. Vim pela página de ' + ROTA + ' do site e quero agendar uma prova de ' + DETALHE + ' na unidade ' + l.nome + ' em ' + quando + '. ' + notasDoFluxo() + '.')) +
-      '">Enviar pelo WhatsApp</a></div>');
+      '<div class="nf-acoes">' + linkWhatsSaida(mensagemComHorario(nome), TEXTOS.whatsappComHorario, 'nf-btn') + '</div>');
     focar('.nf-final-t');
   }
 
@@ -948,15 +1072,17 @@
     var duvida = confirmado
       ? 'Olá! Acabei de confirmar uma prova pelo site da Koisa Linda para ' + quando + ' na unidade ' + l.nome + '. Tenho uma dúvida antes de ir.'
       : 'Olá! Acabei de pedir um horário de prova pelo site da Koisa Linda para ' + quando + ' na unidade ' + l.nome + '. Tenho uma dúvida sobre o agendamento.';
-    passoFluxo('8_pedido_enviado', confirmado ? 'confirmed' : 'pending_approval');
+    passoFluxo(nomePasso('enviado'), confirmado ? 'confirmed' : 'pending_approval');
+    medirFluxo('View', 'pedido_enviado');
+    estado.destino = 'pedido_enviado';
     pintar('pronto', '<div class="nf-pronto">' +
       '<div class="nf-selo" aria-hidden="true"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>' +
       '<h2 class="nf-final-t kf-titulo" tabindex="-1">' + esc(confirmado ? 'Prova confirmada.' : 'Pedido enviado.') + '</h2>' +
       '<p class="nf-quando">' + esc(quando) + ' · ' + esc(l.nome) + '</p>' +
       '<p class="nf-texto">' + (confirmado ? 'A loja espera você e já tem as suas respostas.' : 'A loja confirma pelo WhatsApp, já com as suas respostas.') + '</p>' +
       '<p class="nf-texto">Você prova já com o sapato, da loja.' + (OCASIAO === 'noiva' ? ' Em geral são de 2 a 4 provas.' : '') + '</p>' +
-      '<div class="nf-acoes"><a class="nf-btn" href="' + esc(linkEstilo()) + '">' + esc(textoLinkEstilo()) + '</a>' +
-      '<a class="nf-btn nf-btn-leve" target="_blank" rel="noopener" href="' + esc(linkWhats(duvida)) + '">Dúvidas no WhatsApp</a></div></div>');
+      '<div class="nf-acoes"><a class="nf-btn" data-nf-saida="estilo" href="' + esc(linkEstilo()) + '">' + esc(textoLinkEstilo()) + '</a>' +
+      '<a class="nf-btn nf-btn-leve" target="_blank" rel="noopener" data-nf-saida="whatsapp" href="' + esc(linkWhats(duvida)) + '">Dúvidas no WhatsApp</a></div></div>');
     var fichaUrl = String(c.ficha_url || '');
     if (confirmado && OCASIAO === 'noiva' && /^https:\/\/koisalinda\.com\.br\/noivas\/sua-prova\/#[a-f0-9]{64}$/.test(fichaUrl)) {
       var ficha = document.createElement('p');
@@ -1036,7 +1162,7 @@
         var h = a.getAttribute('href') || '';
         if (/^(https:\/\/koisalinda\.com\.br)?\/agendar\//.test(h) && h.indexOf('modelo=') < 0) a.setAttribute('href', h + (h.indexOf('?') < 0 ? '?' : '&') + 'modelo=' + encodeURIComponent(codigo));
       });
-      if (estado.passo < 4) desenharPergunta(estado.passo);
+      if (estado.passo < PERGUNTAS.length && /^q/.test(telaAtual)) desenharPergunta(estado.passo);
     };
     if (window.KLScheduleContext && Array.isArray(window.KL_DATA)) { resolver(); return; }
     var faltam = [];
@@ -1104,7 +1230,7 @@
         b.textContent = OCASIAO === 'debutante' ? 'Sou noiva' : 'Vou fazer 15 anos';
       }
       textosDaOcasiao();
-      desenharPergunta(0);
+      iniciar();
       if (lojaAntes) buscarAgendaDaLoja();
     });
   });
@@ -1145,7 +1271,7 @@
   }());
 
   raiz.classList.add('nf-pronto-js');
-  desenharPergunta(0);
+  iniciar();
   lerModeloDoLink();
   if (UN_DO_LINK) buscarAgendaDaLoja();
 }());
