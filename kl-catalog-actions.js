@@ -31,7 +31,7 @@
   }
 
   function isTryOnEligible(product) {
-    return Boolean(product && !product.x && TRY_ON_CATEGORIES.indexOf(product.c) > -1);
+    return Boolean(product && TRY_ON_CATEGORIES.indexOf(product.c) > -1);
   }
 
   function tryOnHref(product) {
