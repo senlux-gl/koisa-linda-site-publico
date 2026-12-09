@@ -12,7 +12,7 @@
 
   var UNIT_IDS = ['barra', 'sf'];
   var BATCH_SIZE = 12;
-  var CATEGORY_ORDER = ['vestidos-noiva', 'vestidos-debutante', 'vestidos-madrinha', 'ternos', 'bolsas', 'calcados', 'acessorios'];
+  var CATEGORY_ORDER = ['vestidos-noiva', 'vestidos-debutante', 'vestidos-madrinha', 'damas', 'ternos', 'bolsas', 'calcados', 'acessorios'];
 
   function fold(value) {
     return String(value == null ? '' : value).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -118,13 +118,15 @@
 
   function matchesTerm(product, query) {
     if (!query) return true;
-    var haystack = [product.k, product.c, product.l, product.co, product.t].map(fold).join(' ');
+    var haystack = [product.k, product.c, product.l, product.co, product.t, product.n].map(fold).join(' ');
     return haystack.indexOf(fold(query)) > -1;
   }
 
   function filterProducts(products, state, omit) {
     omit = omit || '';
     return products.filter(function (product) {
+      // x: peça sem preço do Clariai; abre pelo link, mas não aparece na vitrine
+      if (product.x) return false;
       if (state.category && product.c !== state.category) return false;
       if (state.unit && unitOf(product) !== state.unit) return false;
       if (!matchesTerm(product, state.query)) return false;
@@ -246,6 +248,80 @@
     return parts[0].replace(/\.jpg$/i, '-thumb.jpg') + (parts[1] ? '?' + parts.slice(1).join('?') : '');
   }
 
+  function formatPrice(value) {
+    var number = Number(value);
+    if (!Number.isFinite(number) || number <= 0) return '';
+    var whole = Math.round(number) === number;
+    return 'R$ ' + number.toLocaleString('pt-BR', { minimumFractionDigits: whole ? 0 : 2, maximumFractionDigits: 2 });
+  }
+
+  function priceLabel(product) {
+    var rent = formatPrice(product && product.pa);
+    return rent ? 'Aluguel ' + rent : '';
+  }
+
+  // Cruza roupa com acessório da mesma loja: para cada traje, uma bolsa, um
+  // calçado e dois acessórios; para um acessório, os trajes de festa. A cor
+  // igual ou neutra (dourado, prata, preto, nude) vem primeiro. A escolha é
+  // fixa por código, para a ficha não mudar a cada visita.
+  var NEUTRAL = ['dourado', 'prata', 'preto', 'nude', 'bege', 'cristal', 'perola'];
+  var ACCESSORY = ['bolsas', 'calcados', 'acessorios'];
+
+  function seeded(code) {
+    var h = 0;
+    String(code).split('').forEach(function (ch) { h = (h * 31 + ch.charCodeAt(0)) >>> 0; });
+    return h;
+  }
+
+  function matchList(products, product, predicate, limit) {
+    var color = fold(product.co);
+    var pool = products.filter(function (item) {
+      return !item.x && item.pa && item.k !== product.k && item.un === product.un && predicate(item);
+    });
+    var seed = seeded(product.k);
+    pool.sort(function (a, b) {
+      function score(item) {
+        var c = fold(item.co);
+        if (color && c === color) return 0;
+        if (NEUTRAL.indexOf(c) > -1) return 1;
+        return 2;
+      }
+      return score(a) - score(b) || ((seeded(a.k) ^ seed) - (seeded(b.k) ^ seed));
+    });
+    return pool.slice(0, limit);
+  }
+
+  function completeTheLook(products, product) {
+    if (!product || !Array.isArray(products)) return [];
+    if (ACCESSORY.indexOf(product.c) > -1) {
+      return matchList(products, product, function (item) {
+        return item.c === 'vestidos-madrinha' || item.c === 'vestidos-noiva' || item.c === 'vestidos-debutante';
+      }, 4);
+    }
+    if (product.c === 'ternos') {
+      return matchList(products, product, function (item) {
+        return item.c === 'acessorios' && /gravata|suspensor|abotoadura|lenco|cinto|faixa/.test(fold(item.n));
+      }, 4);
+    }
+    if (product.c === 'damas') {
+      return matchList(products, product, function (item) {
+        return item.c === 'acessorios' && /tiara|coroa|arco|presilha|cesta|daminha/.test(fold(item.n));
+      }, 4);
+    }
+    return [].concat(
+      matchList(products, product, function (item) { return item.c === 'bolsas'; }, 1),
+      matchList(products, product, function (item) { return item.c === 'calcados'; }, 1),
+      matchList(products, product, function (item) {
+        var name = fold(item.n);
+        if (item.c !== 'acessorios' || name === 'acessorio') return false;
+        if (/gravata|suspensor|abotoadura/.test(name)) return false;
+        // cauda, véu e grinalda são da noiva
+        if (product.c !== 'vestidos-noiva' && /cauda|veu|grinalda/.test(name)) return false;
+        return true;
+      }, 2)
+    );
+  }
+
   function productDetailUrl(product) {
     return '/peca/?codigo=' + encodeURIComponent(normalizeCode(product && product.k));
   }
@@ -279,5 +355,8 @@
     thumbUrl: thumbUrl,
     unitOf: unitOf,
     validateProducts: validateProducts,
+    formatPrice: formatPrice,
+    priceLabel: priceLabel,
+    completeTheLook: completeTheLook,
   };
 }));

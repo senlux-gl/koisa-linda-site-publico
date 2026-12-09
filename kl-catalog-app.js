@@ -876,6 +876,9 @@
     });
 
     meta.appendChild(titleLink);
+    if (product.n) meta.appendChild(element('p', 'catalog-card-name', product.n));
+    var price = Core.priceLabel ? Core.priceLabel(product) : '';
+    if (price) meta.appendChild(element('strong', 'catalog-card-price', price));
     meta.appendChild(code);
     meta.appendChild(favorite);
     article.appendChild(photo);

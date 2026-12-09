@@ -613,6 +613,22 @@
   line-height:1.2;
 }
 
+.catalog-card-name{
+  margin:0;
+  color:#4d423b;
+  font:15px/1.3 var(--body, Georgia, serif);
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+
+.catalog-card-price{
+  color:var(--ruby, #722F37);
+  font:600 13px var(--sans);
+  letter-spacing:.6px;
+}
+
 .catalog-card-meta > span{
   color:#655951;
   font:11px var(--sans);
