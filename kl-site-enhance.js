@@ -484,9 +484,17 @@
     });
   }
 
+  /* /noivas/ é um fluxo de clique sem pensar: nada flutuante compete com o botão
+     sugerido (09/12, OK do Guilherme: "Pode tirar" a barra fixa e o balão da Lara). */
+  function semFlutuantes(root) {
+    var path = (root.location && root.location.pathname) || '';
+    return /^\/(?:noivas\/?|noivas\.html)$/.test(path);
+  }
+
   function init(root) {
     if (!root || !root.document || root.__KL_SITE_ENHANCE__) return;
     root.__KL_SITE_ENHANCE__ = true;
+    if (semFlutuantes(root)) return;
     if (root.document.readyState === 'loading') {
       root.document.addEventListener('DOMContentLoaded', function () { mount(root); mountLaraWeb(root); }, { once: true });
     } else {
