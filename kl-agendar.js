@@ -28,7 +28,7 @@
       nome: 'Barra da Tijuca',
       detalhe: 'Shopping Downtown',
       whatsapp: '5521966475383',
-      horario: 'Segunda a sábado, 9h às 19h',
+      horario: 'Seg a sex, 9h às 18h · Sáb, 9h às 16h',
     },
     saofrancisco: {
       nome: 'São Francisco',
