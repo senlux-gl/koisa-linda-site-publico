@@ -15,7 +15,7 @@
       { id: 'meta', tipo: 'opcao', titulo: 'Você já trabalhou com vendas com meta e comissão?', opcoes: SIM_NAO },
       { id: 'onde_quanto', tipo: 'texto', titulo: 'Onde e por quanto tempo?', dica: 'Loja ou empresa e o tempo de casa.', se: sim('meta') },
       { id: 'melhor_venda', tipo: 'texto', titulo: 'Qual foi a sua melhor venda? O que vendeu e por quanto?', se: sim('meta') },
-      { id: 'sabado', tipo: 'opcao', titulo: 'Você consegue trabalhar aos sábados, das 9h às 19h?', opcoes: SIM_NAO, se: sim('meta') },
+      { id: 'sabado', tipo: 'opcao', titulo: 'Você consegue trabalhar aos sábados, das 9h às 16h?', opcoes: SIM_NAO, se: sim('meta') },
       { id: 'nome', tipo: 'nome', titulo: 'Qual é o seu nome?', dica: 'Nome e sobrenome.' },
       { id: 'whatsapp', tipo: 'whatsapp', titulo: 'Qual é o seu WhatsApp?', dica: 'Com DDD. Exemplo: 21 99999-9999.' },
       { id: 'consentimento', tipo: 'consentimento', titulo: 'Para enviar, confirme abaixo.' }
