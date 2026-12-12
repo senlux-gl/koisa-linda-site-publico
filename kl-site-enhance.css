@@ -36,25 +36,83 @@ header .menu a{white-space:nowrap}
 }
 
 
-/* Lara Web simples — orientação segura dentro do site */
-.kl-lara-web{position:fixed;right:18px;bottom:92px;z-index:115;font-family:var(--sans,'Questrial',sans-serif);color:var(--ink,#2c2326)}
-.kl-lara-launch{border:1px solid rgba(244,229,196,.7);border-radius:999px;background:linear-gradient(135deg,var(--ruby,#722F37),#4d2028);color:var(--baunilha,#F4E5C4);box-shadow:0 16px 40px rgba(90,36,43,.24);padding:12px 18px;min-height:52px;display:grid;text-align:left;gap:2px;cursor:pointer}
-.kl-lara-launch span{font-size:10.5px;letter-spacing:1.8px;text-transform:uppercase;opacity:.86}.kl-lara-launch b{font-size:14px;letter-spacing:.8px;text-transform:uppercase}.kl-lara-panel{position:absolute;right:0;bottom:68px;width:min(374px,calc(100vw - 28px));max-height:min(620px,calc(100dvh - 122px));overflow:auto;background:#fffaf2;border:1px solid var(--line,#e9e0d2);border-radius:22px;box-shadow:0 24px 70px rgba(44,35,38,.24)}
-.kl-lara-head{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:18px 18px 14px;background:linear-gradient(135deg,#fff7e7,#f4e5c4);border-bottom:1px solid var(--line,#e9e0d2)}.kl-lara-head span{display:block;color:var(--gold,#C89F3C);font-size:10.5px;letter-spacing:1.8px;text-transform:uppercase;margin-bottom:5px}.kl-lara-head b{font-family:var(--serif,'Playfair Display',serif);font-size:22px;font-weight:400;font-style:italic;color:var(--ruby,#722F37);line-height:1.12}.kl-lara-close{border:0;background:transparent;color:var(--ruby,#722F37);font-size:24px;line-height:1;min-width:42px;min-height:42px;cursor:pointer}.kl-lara-body{padding:16px 16px 18px}.kl-lara-msg{font-family:var(--body,'Arapey',serif);font-size:16px;line-height:1.45;color:#5f534b;margin:0 0 14px}.kl-lara-options{display:flex;flex-wrap:wrap;gap:8px}.kl-lara-options button{border:1px solid var(--line,#e9e0d2);border-radius:999px;background:#fff;color:var(--ruby,#722F37);min-height:42px;padding:9px 12px;font-size:11.5px;letter-spacing:1px;text-transform:uppercase;cursor:pointer}.kl-lara-options button.is-selected{background:var(--ruby,#722F37);border-color:var(--ruby,#722F37);color:var(--baunilha,#F4E5C4)}.kl-lara-answer{margin-top:14px}.kl-lara-answer p{background:#fff;border:1px solid var(--line,#e9e0d2);border-radius:14px;padding:14px 15px;font-family:var(--body,'Arapey',serif);font-size:16.5px;line-height:1.48;color:#463d38;margin:0}.kl-lara-actions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}.kl-lara-actions a{min-height:44px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:10px 14px;font-size:11.5px;letter-spacing:1.3px;text-transform:uppercase}.kl-lara-primary{background:var(--ruby,#722F37);color:var(--baunilha,#F4E5C4)}.kl-lara-secondary{border:1px solid var(--baunilha,#F4E5C4);color:var(--ruby,#722F37);background:#fff}
+/* Lara no site · 12/12/2026 · painel redesenhado (ideia: cartões de vidro fosco com rótulo pequeno sobre título, como em thesimplegym.com.br).
+   Celular primeiro: o painel sobe como folha de baixo; no desktop é um cartão flutuante. Mesmas funções, mesma medição. */
+.kl-lara-web{position:fixed;right:18px;bottom:92px;z-index:115;font-family:var(--sans,'Questrial',sans-serif);color:var(--ink,#2c2326);-webkit-tap-highlight-color:transparent}
+.kl-lara-web *{box-sizing:border-box}
+.kl-lara-launch{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 20px 8px 9px;border:1px solid rgba(200,159,60,.38);border-radius:22px;background:rgba(251,247,239,.86);-webkit-backdrop-filter:blur(18px) saturate(1.25);backdrop-filter:blur(18px) saturate(1.25);color:#722F37;text-align:left;cursor:pointer;box-shadow:0 18px 44px -18px rgba(44,35,38,.42),0 2px 0 rgba(255,255,255,.5) inset;transition:transform .45s cubic-bezier(.22,.61,.36,1),box-shadow .45s ease,background .3s ease;animation:klLaraIn .7s cubic-bezier(.22,.61,.36,1) both}
+.kl-lara-mark{flex:0 0 42px;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#722F37;color:#F4E5C4;font-family:var(--serif,'Playfair Display',serif);font-style:italic;font-size:22px;line-height:1;position:relative;box-shadow:0 0 0 3px rgba(244,229,196,.85)}
+.kl-lara-mark::after{content:"";position:absolute;right:1px;bottom:2px;width:9px;height:9px;border-radius:50%;background:#C89F3C;border:2px solid #FBF7EF}
+.kl-lara-txt{display:grid;gap:3px}
+.kl-lara-txt span{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:#6b5c57;line-height:1}
+.kl-lara-txt b{font-family:var(--serif,'Playfair Display',serif);font-style:italic;font-weight:500;font-size:18px;line-height:1.1;color:#722F37;white-space:nowrap}
+.kl-lara-launch:focus-visible,.kl-lara-close:focus-visible,.kl-lara-options button:focus-visible,.kl-lara-actions a:focus-visible{outline:2px solid #722F37;outline-offset:3px}
+@media(hover:hover){.kl-lara-launch:hover{transform:translateY(-3px);background:rgba(251,247,239,.97);box-shadow:0 24px 50px -18px rgba(114,47,55,.42),0 2px 0 rgba(255,255,255,.5) inset}}
+.kl-lara-launch:active{transform:scale(.97)}
+.kl-lara-panel{position:absolute;right:0;bottom:0;width:min(392px,calc(100vw - 28px));max-height:min(640px,calc(100dvh - 120px));display:flex;flex-direction:column;overflow:hidden;background:rgba(251,247,239,.95);-webkit-backdrop-filter:blur(22px) saturate(1.2);backdrop-filter:blur(22px) saturate(1.2);border:1px solid rgba(200,159,60,.3);border-radius:28px;box-shadow:0 34px 80px -28px rgba(44,35,38,.5)}
+.kl-lara-panel:not([hidden]){animation:klLaraUp .5s cubic-bezier(.22,.61,.36,1) both}
+.kl-lara-grip{display:none}.kl-lara-head{flex:0 0 auto}
+.kl-lara-head{display:flex;gap:12px;justify-content:space-between;align-items:flex-start;padding:20px 16px 12px 24px}
+.kl-lara-head span{display:flex;align-items:center;gap:8px;color:#6b5c57;font-size:10.5px;letter-spacing:1.9px;text-transform:uppercase;margin-bottom:9px;line-height:1}
+.kl-lara-head span::before{content:"";width:7px;height:7px;border-radius:50%;background:#C89F3C;flex:0 0 7px}
+.kl-lara-head b{display:block;font-family:var(--serif,'Playfair Display',serif);font-size:22px;font-weight:500;font-style:italic;color:#722F37;line-height:1.14}
+.kl-lara-close{flex:0 0 44px;width:44px;height:44px;border:1px solid rgba(200,159,60,.35);border-radius:50%;background:rgba(244,229,196,.45);color:#722F37;font-size:22px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .3s,transform .3s}
+.kl-lara-close:hover{background:#F4E5C4}.kl-lara-close:active{transform:scale(.92)}
+.kl-lara-body{padding:0 20px 22px;overflow-y:auto;overscroll-behavior:contain;min-height:0;flex:1 1 auto}
+.kl-lara-msg{font-family:var(--body,'Arapey',serif);font-size:16.5px;line-height:1.45;color:#5f534b;margin:0 4px 14px;padding-top:12px;border-top:1px solid rgba(200,159,60,.28)}
+.kl-lara-options{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.kl-lara-options button{display:flex;flex-direction:column;justify-content:space-between;gap:8px;text-align:left;min-height:80px;padding:13px 14px 12px;border:1px solid rgba(200,159,60,.3);border-radius:18px;background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#722F37;cursor:pointer;position:relative;transition:transform .35s cubic-bezier(.22,.61,.36,1),background .3s,border-color .3s,box-shadow .35s}
+.kl-lara-options button small{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#6b5c57;line-height:1.2}
+.kl-lara-options button b{font-family:var(--serif,'Playfair Display',serif);font-style:italic;font-weight:500;font-size:18px;line-height:1.15;color:#722F37;padding-right:18px}
+.kl-lara-options button i{position:absolute;right:13px;bottom:12px;font-style:normal;font-size:16px;color:#C89F3C;transition:transform .35s cubic-bezier(.22,.61,.36,1)}
+@media(hover:hover){.kl-lara-options button:hover{transform:translateY(-2px);background:#fff;border-color:rgba(114,47,55,.35);box-shadow:0 14px 28px -18px rgba(114,47,55,.5)}.kl-lara-options button:hover i{transform:translateX(3px)}}
+.kl-lara-options button:active{transform:scale(.97)}
+.kl-lara-options button.is-selected{background:#722F37;border-color:#722F37;box-shadow:0 16px 30px -18px rgba(114,47,55,.7)}
+.kl-lara-options button.is-selected small{color:rgba(244,229,196,.82)}.kl-lara-options button.is-selected b{color:#F4E5C4}.kl-lara-options button.is-selected i{color:#F4E5C4}
+.kl-lara-web.has-answer .kl-lara-msg{display:none}.kl-lara-web.has-answer .kl-lara-options{margin-top:2px}.kl-lara-answer{margin-top:14px}.kl-lara-answer:empty{display:none}
+.kl-lara-answer>*{animation:klLaraFade .5s cubic-bezier(.22,.61,.36,1) both}.kl-lara-answer>.kl-lara-actions{animation-delay:.08s}
+.kl-lara-answer p{background:#F4E5C4;background:rgba(244,229,196,.45);border-radius:18px;padding:16px 18px;font-family:var(--body,'Arapey',serif);font-size:17px;line-height:1.5;color:#2c2326;margin:0}
+.kl-lara-actions{display:grid;grid-template-columns:1fr;gap:6px;margin-top:12px}
+.kl-lara-actions a{min-height:48px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;text-align:center;padding:12px 18px;font-size:12px;letter-spacing:1.5px;text-transform:uppercase;text-decoration:none;transition:transform .3s,background .3s}
+.kl-lara-primary{background:#722F37;color:#F4E5C4}.kl-lara-primary:hover{background:#5a242b}.kl-lara-primary:active{transform:scale(.98)}
+.kl-lara-secondary{color:#722F37;background:transparent;border:1px solid transparent;text-decoration:underline!important;text-decoration-color:#C89F3C!important;text-underline-offset:6px}
 .kl-lara-web.is-open .kl-lara-launch{display:none}body.kl-lara-open .kl-sticky-cta{display:none!important}
 .kl-lara-web.kl-lara-home-delayed:not(.is-on):not(.is-open){display:none!important}
-@media(max-width:720px){.kl-lara-web{left:auto;right:12px;bottom:88px;width:auto}.kl-lara-web.is-open{left:10px;right:10px;bottom:10px;width:auto}.kl-lara-launch{margin-left:auto;padding:10px 14px;min-height:48px;display:grid;text-align:left;gap:2px;border-color:rgba(244,229,196,.7);box-shadow:0 14px 34px rgba(90,36,43,.22)}.kl-lara-launch span{display:block;font-size:10px;letter-spacing:1.65px;text-transform:uppercase;opacity:.86}.kl-lara-launch b{font-size:13.5px;letter-spacing:.75px;text-transform:uppercase;white-space:nowrap}.kl-lara-launch b::before,.kl-lara-launch b::after{content:none}.kl-lara-panel{left:0;right:0;bottom:0;width:auto;border-radius:20px;max-height:calc(100dvh - 28px)}.kl-lara-options{display:grid;grid-template-columns:1fr 1fr;gap:7px}.kl-lara-options button{min-height:44px;padding:8px 6px;font-size:10.5px}.kl-lara-head b{font-size:20px}}
+@keyframes klLaraIn{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+@keyframes klLaraUp{from{opacity:0;transform:translate3d(0,22px,0) scale(.98)}to{opacity:1;transform:none}}
+@keyframes klLaraSheet{from{transform:translate3d(0,100%,0)}to{transform:none}}
+@keyframes klLaraFade{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
+@keyframes klLaraDim{from{opacity:0}to{opacity:1}}
+@media(max-width:720px){
+.kl-lara-web{right:12px;bottom:88px}
+.kl-lara-web.is-open{inset:0;right:0;bottom:0;left:0}
+.kl-lara-web.is-open::before{content:"";position:absolute;inset:0;background:rgba(44,35,38,.38);animation:klLaraDim .4s ease both}
+.kl-lara-launch{margin-left:auto;min-height:56px;padding:7px 16px 7px 8px}
+.kl-lara-mark{flex-basis:40px;width:40px;height:40px}
+.kl-lara-txt b{font-size:17px}
+.kl-lara-panel{left:0;right:0;bottom:0;width:auto;max-height:min(88dvh,720px);border-radius:28px 28px 0 0;border-bottom:0;}
+.kl-lara-panel:not([hidden]){animation:klLaraSheet .55s cubic-bezier(.22,.61,.36,1) both}
+.kl-lara-grip{display:block;width:44px;height:5px;border-radius:3px;background:rgba(114,47,55,.22);margin:10px auto 0}
+.kl-lara-head{padding:14px 12px 14px 22px}
+.kl-lara-head b{font-size:24px}
+.kl-lara-options button{min-height:88px}
+.kl-lara-body{padding:0 16px calc(20px + env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){
+.kl-lara-launch,.kl-lara-panel:not([hidden]),.kl-lara-answer>*,.kl-lara-web.is-open::before{animation:none!important}
+.kl-lara-launch,.kl-lara-options button,.kl-lara-options button i,.kl-lara-close,.kl-lara-actions a{transition:none!important}
+.kl-lara-launch:hover,.kl-lara-launch:active,.kl-lara-options button:hover,.kl-lara-options button:active{transform:none}
+}
 
-/* Lara de verdade na janela (25/11/2026): só aparece quando kl-lara-chat.js liga. */
+/* Lara de verdade na janela (25/11/2026): só aparece quando kl-lara-chat.js liga. Painel redesenhado em 12/12/2026. */
 .kl-lara-panel[hidden]{display:none!important}
-.kl-lara-chat .kl-lara-panel{display:flex;flex-direction:column;width:min(340px,calc(100vw - 28px));max-height:min(480px,calc(100dvh - 120px));bottom:0}
-.kl-lara-chat .kl-lara-head{padding:12px 12px 10px;gap:8px}
-.kl-lara-chat .kl-lara-head b{font-size:19px}
-.kl-lara-chat .kl-lara-head span{font-size:10px;letter-spacing:1px;margin-bottom:4px}
+.kl-lara-chat .kl-lara-panel{display:flex;flex-direction:column;width:min(392px,calc(100vw - 28px));max-height:min(600px,calc(100dvh - 120px));overflow:hidden}
+.kl-lara-chat .kl-lara-head{flex:0 0 auto;padding:20px 14px 12px 24px}
+.kl-lara-chat .kl-lara-head b{font-size:23px}
 .kl-lara-chat .kl-lara-close{flex-shrink:0}
-@media(max-width:720px){.kl-lara-chat .kl-lara-panel{width:auto;max-height:calc(100dvh - 28px)}}
-.kl-lara-chat .kl-lara-body{display:flex;flex-direction:column;gap:8px;min-height:0;flex:1;padding:12px}
-.kl-lc-log{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;max-height:220px;padding:2px 2px 4px;overscroll-behavior:contain}
+@media(max-width:720px){.kl-lara-chat .kl-lara-panel{width:auto;max-height:min(88dvh,720px)}}
+.kl-lara-chat .kl-lara-body{display:flex;flex-direction:column;gap:10px;min-height:0;flex:1;padding:0 18px 18px;overflow-y:auto}
+.kl-lc-log{display:flex;flex-direction:column;gap:8px;overflow-y:auto;min-height:0;max-height:min(260px,36dvh);padding:2px 2px 4px;overscroll-behavior:contain}
 .kl-lc-msg{margin:0;max-width:86%;padding:10px 13px;border-radius:14px;font:15.5px/1.45 'Arapey',Georgia,serif;white-space:pre-line}
 .kl-lc-lara{align-self:flex-start;background:#f4ece0;color:#2c2326;border-bottom-left-radius:4px}
 .kl-lc-user{align-self:flex-end;background:#722f37;color:#fbf7ef;border-bottom-right-radius:4px}
