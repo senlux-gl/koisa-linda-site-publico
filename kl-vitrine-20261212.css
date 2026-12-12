@@ -1,0 +1,164 @@
+/* Koisa Linda · vitrine da home · 12/12/2026
+ * Só na home. Foto real grande como protagonista (celular: sangra a tela; computador: painel alto à direita),
+ * troca de ocasião (Noiva, 15 anos, Festa) com a foto e a frase, foto que passa devagar sozinha e para ao tocar,
+ * cabeçalho transparente sobre a foto que ganha fundo ao rolar e a oferta de Natal numa linha só.
+ * Carrega depois do funil, do premium e do fluido, então todo seletor leva "html body" para ganhar por especificidade.
+ * Cores da marca: Ruby #722F37, Dourado #C89F3C, Baunilha #F4E5C4, off-white #FBF7EF, off-black #2c2326.
+ * Sem JS (ou sem a classe kv-js) a home continua inteira: cabeçalho creme, uma foto, a escolha de loja.
+ * Movimento só com prefers-reduced-motion: no-preference. */
+
+/* ── palco ───────────────────────────────────────────────────────────────── */
+html body .kf-palco{--kv-y0:max(40svh,calc(100svh - 376px));position:relative;isolation:isolate;display:flex;flex-direction:column;min-height:100vh;min-height:100svh;background:#722F37;overflow:hidden}
+html body .kf-palco.kf-andando{min-height:100vh;min-height:100svh}
+
+/* foto: camada atrás de tudo */
+html body .kf-palco .kf-fotos{position:absolute;z-index:-1;inset:0 0 auto 0;height:min(calc(var(--kv-y0) + 130px),150vw);overflow:hidden;display:block;order:0;touch-action:pan-y;background:#3a181e}
+.kv-slide{position:absolute;inset:0;margin:0;opacity:0;transition:opacity 1.4s ease}
+.kv-slide.kv-on{opacity:1}
+.kv-slide img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;aspect-ratio:auto;margin:0;border-radius:0}
+/* véu: topo escuro suave (o cabeçalho transparente lê sobre a foto clara) e pé que funde com o ruby do palco */
+html body .kf-palco .kf-fotos::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(44,35,38,.82) 0,rgba(44,35,38,.76) 48px,rgba(44,35,38,.5) 78px,rgba(44,35,38,.2) 112px,rgba(44,35,38,0) 150px),
+    linear-gradient(0deg,#722F37 0,rgba(114,47,55,.96) 118px,rgba(114,47,55,.62) 196px,rgba(114,47,55,.2) 262px,rgba(114,47,55,0) 330px)}
+
+/* texto começa embaixo da foto limpa */
+html body .kf-palco .kf-conteudo{position:static;z-index:auto;width:100%;max-width:none;margin:var(--kv-y0) 0 0;padding:0 20px 8px}
+html body .kf-palco.kf-andando .kf-conteudo,html body .kf-palco.kf-direto .kf-conteudo{margin-top:0;padding-top:calc(var(--kv-h) + 16px)}
+html body .kf-palco.kf-andando .kf-fotos,html body .kf-palco.kf-direto .kf-fotos{display:none}
+html body .kf-palco.kf-andando .kv-barra,html body .kf-palco.kf-direto .kv-barra{display:none}
+
+/* ocasião: três botões chapados e as barrinhas da foto */
+.kv-barra{display:none}
+html.kv-js .kv-barra{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 14px}
+.kv-tabs{display:flex;gap:6px}
+html body .kf-palco .kv-tab{appearance:none;min-height:38px;padding:0 15px;border:1px solid rgba(244,229,196,.5);border-radius:4px;background:rgba(44,35,38,.3);color:#F4E5C4;font:12px/1 'Questrial',system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;transition:background-color .3s ease,color .3s ease,border-color .3s ease}
+html body .kf-palco .kv-tab:hover{background:rgba(251,247,239,.16);border-color:rgba(244,229,196,.8)}
+html body .kf-palco .kv-tab[aria-pressed="true"]{background:#F4E5C4;border-color:#F4E5C4;color:#722F37}
+html body .kf-palco .kv-tab:focus-visible,html body .kf-palco .kv-dot:focus-visible{outline:2px solid #F4E5C4;outline-offset:3px}
+.kv-dots{display:flex;align-items:center}
+html body .kf-palco .kv-dot{appearance:none;position:relative;width:26px;height:38px;padding:0;border:0;border-radius:0;background:none;cursor:pointer}
+.kv-dot::before,.kv-dot::after{content:"";position:absolute;left:3px;right:3px;top:50%;height:2px;margin-top:-1px}
+.kv-dot::before{background:rgba(244,229,196,.4)}
+.kv-dot[aria-current="true"]::after{background:#F4E5C4}
+@media(prefers-reduced-motion:no-preference){
+  .kv-dot[aria-current="true"]::after{transform-origin:left center;animation:kvEnche 8s linear forwards}
+  .kv-palco.kv-pausa .kv-dot[aria-current="true"]::after{animation-play-state:paused}
+  .kv-slide.kv-on img{animation:kvZoom 10s ease-out both}
+  .kv-palco.kv-pausa .kv-slide.kv-on img{animation-play-state:paused}
+  html body .kf-palco .kf-abertura,html body .kf-palco .nf-fluxo,html body .kf-palco .kv-festa{transition:opacity .22s ease}
+  html body .kf-palco.kv-troca .kf-abertura,html body .kf-palco.kv-troca .nf-fluxo,html body .kf-palco.kv-troca .kv-festa{opacity:0}
+}
+@keyframes kvEnche{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes kvZoom{from{transform:scale(1.05)}to{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){.kv-slide{transition:none}}
+
+/* títulos */
+html body .kf-palco .kf-eyebrow{display:none;margin:0 0 10px;font-size:11px;letter-spacing:.3em;color:#F4E5C4}
+html body .kf-palco .kf-eyebrow::before{content:"";display:inline-block;width:26px;height:1px;background:#C89F3C;vertical-align:middle;margin-right:12px}
+html body .kf-palco h1.kf-h1{margin:0 0 14px;max-width:none;font-size:clamp(26px,7.1vw,32px);line-height:1.1;text-wrap:balance}
+html body .kf-palco .kf-titulo{margin:0 0 10px;font-size:19px;line-height:1.2}
+
+/* escolha de loja: duas colunas no celular, só o que decide */
+html body .kf-palco .kf-linhas{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+html body .kf-palco .kf-linhas .kf-op{align-items:flex-start;min-height:0;padding:11px 12px}
+html body .kf-palco .kf-linhas .kf-letra,html body .kf-palco .kf-linhas .kf-sub{display:none}
+html body .kf-palco .kf-linhas .kf-rotulo{font-size:14.5px;line-height:1.25}
+html body .kf-palco .kf-linhas .kf-proximo{margin-top:5px;font-size:11.5px;line-height:1.3;color:#F4E5C4}
+html body .kf-palco .kf-outra{margin:12px 0 0;gap:0 18px}
+html body .kf-palco .kf-outra a{display:inline-flex;align-items:center;min-height:40px;font-size:13px;color:#F4E5C4;border-bottom:0;text-decoration:underline;text-decoration-color:rgba(244,229,196,.45);text-underline-offset:5px}
+html.kv-js body .kf-palco .kf-outra button{display:none}
+
+/* festa: sem hora marcada, então no lugar da agenda vão o catálogo e as lojas */
+.kv-festa{display:none}
+html body .kf-palco.kv-m-festa .nf-fluxo{display:none}
+html body .kf-palco.kv-m-festa .kv-festa{display:block}
+html body .kf-palco .kv-festa-t{margin:0 0 16px;max-width:32ch;font-family:'Arapey',Georgia,serif;font-size:19px;line-height:1.4;color:#F4E5C4}
+html body .kf-palco .kv-festa-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px}
+html body .kf-palco .kv-festa .nf-btn{display:inline-flex;align-items:center;text-decoration:none}
+html body .kf-palco .kv-link{display:inline-flex;align-items:center;min-height:44px;font:13px 'Questrial',system-ui,sans-serif;color:#F4E5C4;text-decoration:underline;text-decoration-color:rgba(244,229,196,.45);text-underline-offset:5px}
+
+/* ── Natal: uma linha discreta no pé do palco ────────────────────────────── */
+html body .kf-palco .kl-bf-faixa-home{position:relative;z-index:2;margin:auto 0 0;padding:0;background:none;border:0;color:#F4E5C4}
+html body .kl-bf-faixa-home .kl-bf-faixa-link{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"e i" "l l";align-items:center;gap:3px 14px;max-width:none;margin:0;padding:13px 20px 15px;border-top:1px solid rgba(244,229,196,.18)}
+html body .kl-bf-faixa-home .kl-bf-faixa-texto{display:contents}
+html body .kl-bf-faixa-home .kl-bf-eyebrow{grid-area:e;display:block;margin:0;font-size:10px;letter-spacing:.2em;color:#F4E5C4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .kl-bf-faixa-home .kl-bf-linhas{grid-area:l;display:block}
+html body .kl-bf-faixa-home .kl-bf-linha{display:block;font-size:12.5px;line-height:1.4}
+html body .kl-bf-faixa-home .kl-bf-linha b{font-size:10px;letter-spacing:.16em;margin-right:6px}
+html body .kl-bf-faixa-home .kl-bf-de{text-decoration:line-through;text-decoration-color:rgba(244,229,196,.55);opacity:.8}
+html body .kl-bf-faixa-home .kl-bf-por{display:inline;margin:0 0 0 4px;font-size:15px;line-height:1.3}
+html body .kl-bf-faixa-home .kl-bf-linha.kl-bf-so-largo{display:none}
+html body .kl-bf-faixa-home .kl-bf-ir{grid-area:i;justify-self:end;width:auto;height:auto;padding:0 0 2px;border:0;border-bottom:1px solid #C89F3C;border-radius:0;font-size:10px;letter-spacing:.2em;gap:7px}
+html body .kl-bf-faixa-home .kl-bf-ir span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html body .kl-bf-faixa-home .kl-bf-ir i{font-size:14px}
+html body .kf-palco.kv-m-festa .kl-bf-faixa-home .kl-bf-linha:not(.kl-bf-so-largo){display:none}
+html body .kf-palco.kv-m-festa .kl-bf-faixa-home .kl-bf-linha.kl-bf-so-largo{display:block}
+html body .kf-palco.kv-m-debutante .kl-bf-faixa-home,html body .kf-palco.kf-andando .kl-bf-faixa-home{display:none}
+
+@media(max-width:430px){
+  html body .kl-bf-faixa-home .kl-bf-linha{font-size:11.5px}
+  html body .kl-bf-faixa-home .kl-bf-linha b{font-size:9px;letter-spacing:.12em;margin-right:4px}
+  html body .kl-bf-faixa-home .kl-bf-por{font-size:13.5px;margin-left:2px}
+}
+
+/* ── cabeçalho transparente sobre a foto (só a home, só no topo) ─────────── */
+html.kv-js body[data-kl-page="index"] header.kf-cab{margin-bottom:calc(var(--kv-h) * -1 - 1px)}
+html.kv-topo body[data-kl-page="index"]:not(.mopen) header.kf-cab{background:transparent;border-bottom-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+html.kv-topo body[data-kl-page="index"]:not(.mopen) header.kf-cab .wm{color:#FBF7EF}
+html.kv-topo body[data-kl-page="index"]:not(.mopen) header.kf-cab .wm small{color:rgba(244,229,196,.88)}
+html.kv-topo body[data-kl-page="index"]:not(.mopen) header.kf-cab .logo .sym{background:#FBF7EF}
+html.kv-topo body[data-kl-page="index"]:not(.mopen) header.kf-cab .menu a{color:#FBF7EF}
+html.kv-topo body[data-kl-page="index"]:not(.mopen) header.kf-cab .menu a:hover{color:#F4E5C4}
+html.kv-topo body[data-kl-page="index"]:not(.mopen) header.kf-cab .kf-cab-cta{background:#F4E5C4;color:#722F37}
+html.kv-topo body[data-kl-page="index"]:not(.mopen) header.kf-cab .kf-cab-cta:hover{background:#FBF7EF}
+html.kv-topo body[data-kl-page="index"]:not(.mopen) header.kf-cab .mtog .bars span{background:#FBF7EF}
+html.kv-topo body[data-kl-page="index"]:not(.mopen) header.kf-cab a:focus-visible,html.kv-topo body[data-kl-page="index"]:not(.mopen) header.kf-cab .mtog:focus-visible{outline-color:#F4E5C4}
+
+/* home em tela larga: logo à esquerda, na coluna do texto, menu logo depois (sem logo na emenda vinho/foto) */
+@media(min-width:1180px){
+  html body[data-kl-page="index"] header.kf-cab .nav{grid-template-columns:auto 1fr auto;gap:0}
+  html body[data-kl-page="index"] header.kf-cab .logo{grid-column:1;justify-self:start}
+  html body[data-kl-page="index"] header.kf-cab .menu{grid-column:2;justify-self:start;margin:0 0 0 44px}
+  html body[data-kl-page="index"] header.kf-cab .kf-cab-cta{grid-column:3}
+}
+
+/* ── computador ──────────────────────────────────────────────────────────── */
+@media(min-width:900px){
+  html body .kf-palco{--kv-p:min(52vw,calc(100svh * .667));--kv-m:max(40px,calc((100vw - 1240px) / 2 + 40px));display:grid;grid-template-columns:minmax(0,1fr) var(--kv-p);grid-template-rows:minmax(0,1fr) auto;min-height:100vh;min-height:100svh}
+  html body .kf-palco .kf-fotos,html body .kf-palco.kf-andando .kf-fotos,html body .kf-palco.kf-direto .kf-fotos{position:relative;z-index:0;display:block;inset:auto;grid-column:2;grid-row:1 / span 2;height:auto;order:0}
+  html body .kf-palco .kf-fotos::after{background:
+    linear-gradient(180deg,rgba(44,35,38,.8) 0,rgba(44,35,38,.72) 52px,rgba(44,35,38,.4) 84px,rgba(44,35,38,0) 150px),
+    linear-gradient(0deg,#722F37 0,#722F37 46px,rgba(114,47,55,.88) 86px,rgba(114,47,55,0) 190px),
+    linear-gradient(90deg,#722F37 0,rgba(114,47,55,.7) 7%,rgba(114,47,55,0) 26%)}
+  html body .kf-palco .kf-conteudo,html body .kf-palco.kf-andando .kf-conteudo,html body .kf-palco.kf-direto .kf-conteudo{position:relative;z-index:2;grid-column:1;grid-row:1;align-self:center;justify-self:start;width:auto;max-width:min(580px,calc(100% - var(--kv-m) - 28px));margin:0 0 0 var(--kv-m);padding:calc(var(--kv-h) + 34px) 0 30px}
+  html body .kf-palco .kf-eyebrow{display:block}
+  html body .kf-palco h1.kf-h1{margin:0 0 24px;font-size:clamp(38px,3.7vw,54px);line-height:1.08}
+  html body .kf-palco .kf-titulo{font-size:24px;margin-bottom:12px}
+  html.kv-js body .kf-palco .kv-barra{margin-bottom:26px}
+  .kv-dots{display:none}
+  html body .kf-palco .kv-tab{min-height:40px;padding:0 18px}
+  html body .kf-palco .kf-linhas{grid-template-columns:minmax(0,1fr);gap:8px}
+  html body .kf-palco .kf-linhas .kf-op{align-items:center;padding:12px 14px}
+  html body .kf-palco .kf-linhas .kf-letra{display:grid}
+  html body .kf-palco .kf-linhas .kf-sub{display:block}
+  html body .kf-palco .kf-linhas .kf-rotulo{font-size:16px}
+  html body .kf-palco .kf-linhas .kf-proximo{font-size:12.5px}
+  html body .kf-palco .kf-linhas .kf-op[aria-pressed="true"] .kf-proximo{color:#722F37}
+  html body .kf-palco .kv-festa-t{font-size:21px}
+  /* faixa de Natal na coluna do texto, alinhada ao logo */
+  html body .kf-palco .kl-bf-faixa-home{grid-column:1;grid-row:2;margin:0}
+  html body .kl-bf-faixa-home .kl-bf-faixa-link{grid-template-columns:auto 1fr;padding:14px 28px 20px var(--kv-m);border-top:0}
+  html body .kl-bf-faixa-home .kl-bf-eyebrow{font-size:10.5px;overflow:visible}
+  html body .kl-bf-faixa-home .kl-bf-ir{justify-self:start;margin-left:6px}
+  html body .kl-bf-faixa-home .kl-bf-ir span{position:static;width:auto;height:auto;overflow:visible;clip:auto}
+  html body .kl-bf-faixa-home .kl-bf-ir i{font-size:12px}
+  html body .kl-bf-faixa-home .kl-bf-linha{font-size:13px}
+  html body .kl-bf-faixa-home .kl-bf-por{font-size:16px}
+  html body .kf-palco.kf-andando .kl-bf-faixa-home{display:block}
+  html body .kf-palco.kv-m-debutante .kl-bf-faixa-home{display:none}
+}
+@media(min-width:900px) and (max-height:700px){
+  html body .kf-palco h1.kf-h1{font-size:clamp(32px,3.2vw,44px);margin-bottom:16px}
+  html body .kf-palco .kf-conteudo{padding-top:calc(var(--kv-h) + 14px)}
+}
