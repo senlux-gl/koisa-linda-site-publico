@@ -18,3 +18,5 @@
 .kl-seo-section a:focus-visible,.kl-seo-crumbs a:focus-visible{outline:2px solid #722f37;outline-offset:5px}
 #sf,#barra{scroll-margin-top:110px}
 @media(max-width:640px){.kl-seo-section{padding:36px 20px}.kl-seo-crumbs{padding:12px 20px}.kl-seo-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.kl-seo-products span{font-size:12px}.kl-seo-links{gap:8px 18px}}
+.kp-loja h2.kp-h3{font-family:var(--kp-serif);font-style:italic;font-weight:500;font-size:34px;line-height:1.1;color:var(--kp-ruby);margin:0 0 14px;max-width:none}
+.kp-loja p a{color:var(--kp-ruby);text-underline-offset:4px}
