@@ -20,3 +20,24 @@
 @media(max-width:640px){.kl-seo-section{padding:36px 20px}.kl-seo-crumbs{padding:12px 20px}.kl-seo-products{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}.kl-seo-products span{font-size:12px}.kl-seo-links{gap:8px 18px}}
 .kp-loja h2.kp-h3{font-family:var(--kp-serif);font-style:italic;font-weight:500;font-size:34px;line-height:1.1;color:var(--kp-ruby);margin:0 0 14px;max-width:none}
 .kp-loja p a{color:var(--kp-ruby);text-underline-offset:4px}
+/* Como chegar nas páginas das lojas (12/12/2026): vídeos, mapa sob demanda e passo a passo. */
+.kl-ch-videos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;max-width:900px;margin:22px 0}
+.kl-ch-videos figure{margin:0}
+.kl-ch-videos video{width:100%;height:auto;aspect-ratio:9/16;object-fit:cover;border-radius:14px;background:#2c2326;display:block}
+.kl-ch-videos figcaption{margin-top:10px;font:400 16px/1.4 'Arapey',Georgia,serif;color:#2c2326}
+.kl-ch-videos figcaption span{display:block;color:#6b5c57;font-size:15px}
+.kl-ch-ref{margin:12px 0;padding-left:20px;max-width:70ch;font:400 18px/1.6 'Arapey',Georgia,serif;color:#6b5c57}
+.kl-ch-ref li{margin:8px 0}
+.kl-ch-ref b,.kl-ch-steps b{color:#722f37;font-weight:600}
+.kl-ch-steps{list-style:none;counter-reset:p;margin:14px 0;padding:0;max-width:760px}
+.kl-ch-steps li{counter-increment:p;display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid #e7ded1;border-radius:14px;padding:16px 18px;margin-bottom:10px;font:400 17px/1.5 'Arapey',Georgia,serif;color:#2c2326}
+.kl-ch-steps li:before{content:counter(p);flex:0 0 36px;height:36px;border-radius:50%;background:#722f37;color:#fbf7ef;display:flex;align-items:center;justify-content:center;font:400 17px/1 'Questrial',sans-serif}
+.kl-ch-map{position:relative;max-width:900px;height:380px;margin:14px 0;border:1px solid #e7ded1;border-radius:16px;overflow:hidden;background:#f4ece0;display:flex;align-items:center;justify-content:center}
+.kl-ch-map iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.kl-ch-map button{font:400 12px/1 'Questrial',sans-serif;letter-spacing:1.5px;text-transform:uppercase;padding:14px 22px;min-height:44px;border-radius:30px;border:1px solid #722f37;background:#fff;color:#722f37;cursor:pointer}
+.kl-ch-map.on button{display:none}
+.kl-ch-acts{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0}
+.kl-ch-acts .mini{display:inline-flex;align-items:center;justify-content:center;min-height:44px;font:400 12px/1 'Questrial',sans-serif;letter-spacing:1.5px;text-transform:uppercase;padding:12px 18px;border-radius:30px;border:1px solid #722f37;color:#722f37;text-decoration:none}
+.kl-ch-acts .mini.fill{background:#722f37;color:#fff}
+.kl-ch-more{margin-top:18px}
+@media(max-width:640px){.kl-ch-videos{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:18px -20px;padding:0 20px;-webkit-overflow-scrolling:touch}.kl-ch-videos figure{flex:0 0 72%;scroll-snap-align:center}.kl-ch-map{height:320px}.kl-ch-acts .mini{flex:1 1 100%}}
