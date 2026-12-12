@@ -60,3 +60,10 @@ html body header.kf-cab .kf-cab-cta:focus-visible,html body header.kf-cab .menu 
 @media(prefers-reduced-motion:reduce){
   html body header.kf-cab,html body header.kf-cab .logo .sym,html body header.kf-cab .menu a,html body header.kf-cab .menu a::after,html body header.kf-cab .kf-cab-cta{transition:none}
 }
+
+/* nome em Brock Script, a letra do monograma KL (12/12, pedido do Guilherme; licença 1001Fonts FFC, uso comercial em site; só os glifos do nome) */
+@font-face{font-family:'KL Brock';src:url('/fonts/brock-script-kl.woff2') format('woff2');font-display:swap;unicode-range:U+0020,U+004B,U+004C,U+0061,U+0064,U+0069,U+006B,U+006E,U+006F,U+0073}
+html body header.kf-cab .wm{font-family:'KL Brock','Playfair Display',Georgia,serif;font-size:33px!important;letter-spacing:0!important;text-transform:none;line-height:1;font-weight:400}
+html body header.kf-cab .wm small{margin-top:1px!important;padding-left:2px}
+@media(max-width:1000px){html body header.kf-cab .wm{font-size:24px!important;letter-spacing:0!important}}
+@media(max-width:380px){html body header.kf-cab .wm{font-size:21px!important}}
