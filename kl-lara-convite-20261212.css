@@ -1,0 +1,37 @@
+/* Koisa Linda · convite da Lara · 12/12/2026
+ * Cartão que aparece depois de alguns segundos de leitura: foto do que a pessoa procura e dois caminhos.
+ * Paleta do Brand Book 2.0, legenda abaixo da foto, nada de branco puro. */
+.kl-convite{position:fixed;right:18px;bottom:168px;z-index:118;width:min(352px,calc(100vw - 28px));background:#FBF7EF;color:#2c2326;border:1px solid #e9e0d2;border-radius:14px;box-shadow:0 24px 60px -24px rgba(44,35,38,.45);font-family:'Questrial',system-ui,sans-serif;padding:16px 16px 18px;opacity:0;transform:translate3d(0,18px,0);pointer-events:none;transition:opacity .5s ease,transform .6s cubic-bezier(.22,.61,.36,1)}
+.kl-convite[hidden]{display:none}
+.kl-convite.is-on{opacity:1;transform:none;pointer-events:auto}
+.kl-convite *{box-sizing:border-box}
+.kl-cv-x{position:absolute;top:6px;right:8px;width:44px;height:44px;border:0;background:none;color:#6b5c57;font-size:24px;line-height:1;cursor:pointer;border-radius:50%}
+.kl-cv-x:hover{color:#722F37}
+.kl-cv-top{display:flex;align-items:center;gap:10px;padding-right:36px}
+.kl-cv-av{flex:0 0 38px;height:38px;border-radius:50%;background:#F4E5C4;display:flex;align-items:center;justify-content:center}
+.kl-cv-av img{width:22px;height:auto;display:block}
+.kl-cv-top b{display:block;font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:500;font-size:20px;line-height:1.1;color:#722F37}
+.kl-cv-top small{display:block;font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:#C89F3C;margin-top:3px}
+.kl-cv-msg{font-family:'Arapey',Georgia,serif;font-size:18.5px;line-height:1.42;margin:14px 0 14px;color:#2c2326}
+.kl-cv-cards{display:grid;grid-template-columns:repeat(var(--n,4),minmax(0,1fr));gap:8px;margin:0 0 16px}
+.kl-cv-card{display:block;text-decoration:none;color:#2c2326}
+.kl-cv-foto{display:block;aspect-ratio:3/4;overflow:hidden;border-radius:7px;background:#e9e0d2}
+.kl-cv-foto img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .9s cubic-bezier(.16,.8,.3,1)}
+.kl-cv-nome{display:block;font-size:11.5px;letter-spacing:.4px;text-align:center;margin-top:7px;color:#722F37;line-height:1.2}
+.kl-cv-acoes{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.kl-cv-p{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:12px 22px;border-radius:30px;background:#722F37;color:#F4E5C4;font-size:12px;letter-spacing:1.8px;text-transform:uppercase;text-decoration:none;flex:1 1 auto;text-align:center;transition:background .3s,transform .3s}
+.kl-cv-p:hover{background:#5a242b;transform:translateY(-2px)}
+.kl-cv-s{min-height:44px;padding:0 2px;border:0;border-bottom:1px solid #F4E5C4;background:none;color:#722F37;font:inherit;font-size:13.5px;cursor:pointer}
+.kl-cv-s:hover{border-bottom-color:#722F37}
+@media(hover:hover){.kl-cv-card:hover .kl-cv-foto img{transform:scale(1.06)}}
+.kl-cv-cards .kl-cv-card{opacity:0;transform:translate3d(0,10px,0)}
+.kl-convite.is-on .kl-cv-card{opacity:1;transform:none;transition:opacity .6s ease,transform .7s cubic-bezier(.22,.61,.36,1);transition-delay:calc(.15s + var(--i,0)*80ms)}
+body.kl-convite-on .kl-sticky-cta{display:none!important}
+@media(max-width:720px){
+ .kl-convite{left:10px;right:10px;bottom:10px;width:auto;border-radius:16px 16px 12px 12px;padding:16px 14px 16px;transform:translate3d(0,40px,0)}
+ .kl-cv-msg{font-size:18px}
+}
+@media(prefers-reduced-motion:reduce){
+ .kl-convite,.kl-convite.is-on,.kl-cv-cards .kl-cv-card,.kl-convite.is-on .kl-cv-card{transition:none;transform:none}
+ .kl-cv-cards .kl-cv-card{opacity:1}
+}

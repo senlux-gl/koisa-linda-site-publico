@@ -1,0 +1,45 @@
+/* Koisa Linda · fluidez · 12/12/2026
+ * Só opacity e transform (sem reflow). O JS só esconde o que está abaixo da dobra; sem JS ou com
+ * "reduzir movimento" nada some e nada se move. */
+@media(prefers-reduced-motion:no-preference){
+ html{scroll-behavior:smooth}
+
+ /* Entrada de texto e blocos */
+ .kf-r{opacity:0;transform:translate3d(0,26px,0);transition:opacity .9s cubic-bezier(.22,.61,.36,1),transform 1s cubic-bezier(.22,.61,.36,1);transition-delay:calc(var(--kf-d,0)*90ms)}
+ .kf-r.kf-in{opacity:1;transform:none}
+
+ /* Fotos: a moldura revela, a imagem assenta devagar */
+ .kf-moldura{overflow:hidden}
+ .kf-moldura>img,.kf-moldura img.kf-img{transform:scale(1.09);opacity:0;transition:transform 1.5s cubic-bezier(.16,.8,.3,1),opacity 1s ease;transition-delay:calc(var(--kf-d,0)*90ms)}
+ .kf-moldura.kf-in>img,.kf-moldura.kf-in img.kf-img{transform:scale(1);opacity:1}
+
+ /* Filetes dourados se desenham */
+ .kp-filete,.kp-n::after{transform-origin:left center}
+ .kf-r.kp-filete{opacity:1;transform:scaleX(0);transition:transform 1.1s cubic-bezier(.22,.61,.36,1) .15s}
+ .kf-r.kp-filete.kf-in{transform:scaleX(1)}
+
+ /* Toque e passagem do mouse */
+ .kp-foto img,.kp-loja-foto img{transition:transform 1.2s cubic-bezier(.16,.8,.3,1)}
+ .kp-loja{transition:transform .5s cubic-bezier(.22,.61,.36,1),box-shadow .5s ease}
+ a,button{transition-property:color,background-color,border-color,transform,box-shadow,opacity;transition-duration:.3s;transition-timing-function:ease}
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+ .kp-passos li:hover .kp-foto img,.kp-loja:hover .kp-loja-foto img{transform:scale(1.045)}
+ .kp-loja:hover{transform:translateY(-4px);box-shadow:0 18px 40px -22px rgba(44,35,38,.35)}
+ .kp-link,.kp-loja .kp-acoes a:not(:first-child){background-image:linear-gradient(currentColor,currentColor);background-size:0 1px;background-repeat:no-repeat;background-position:0 100%;transition:background-size .4s ease}
+ .kp-link:hover,.kp-loja .kp-acoes a:not(:first-child):hover{background-size:100% 1px}
+ .kp-loja .kp-acoes a:first-child:hover{transform:translateY(-2px)}
+}
+
+/* Faixa de passos no celular: a foto da vez em destaque, as vizinhas recuam */
+@media(max-width:700px) and (prefers-reduced-motion:no-preference){
+ .kp-passos{scroll-behavior:smooth}
+ .kp-passos li{transition:opacity .5s ease,transform .6s cubic-bezier(.22,.61,.36,1)}
+ .kp-passos.kf-faixa li:not(.kf-ativo){opacity:.5;transform:scale(.95)}
+}
+
+/* Faixa de passos no celular: cartão com largura própria (a lista é mais larga que a tela, então % não serve) */
+@media(max-width:700px){
+ .kp-passos,.kp-passos.kp-c4,.kp-passos.kp-c3{width:100vw;max-width:100vw;box-sizing:border-box;margin-inline:calc(50% - 50vw);padding-inline:20px;overscroll-behavior-x:contain}
+ .kp-passos li{flex:0 0 min(78vw,340px)}
+}
