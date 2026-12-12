@@ -74,3 +74,8 @@
  .catalog-clean .gallery-panel .eyebrow{font-size:10px;margin:0}
  .catalog-clean .gallery-panel h2{font-size:23px}
 }
+
+/* O HTML já nasce com a classe catalog-clean (sem salto de layout). Até o script mover estes três blocos para dentro de "Filtrar", ficam fora da vista, que é onde terminam. */
+body.catalog-clean:not(.kl-clean-ready) .catalog-search,body.catalog-clean:not(.kl-clean-ready) #catalog-units,body.catalog-clean:not(.kl-clean-ready) #catalog-facets{display:none}
+/* Espaço do botão Filtrar, que o script cria depois. */
+body.catalog-clean:not(.kl-clean-ready) .catalog-primary-filters{min-height:44px}
