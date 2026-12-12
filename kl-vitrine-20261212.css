@@ -15,6 +15,9 @@ html body .kf-palco.kf-andando{min-height:100vh;min-height:100svh}
 html body .kf-palco .kf-fotos{position:absolute;z-index:-1;inset:0 0 auto 0;height:min(calc(var(--kv-y0) + 130px),150vw);overflow:hidden;display:block;order:0;touch-action:pan-y;background:#3a181e}
 .kv-slide{position:absolute;inset:0;margin:0;opacity:0;transition:opacity 1.4s ease}
 .kv-slide.kv-on{opacity:1}
+.kv-slide.kv-vid{transition-duration:.9s}
+.kv-slide video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;margin:0;border-radius:0;opacity:0;transition:opacity .6s ease;pointer-events:none}
+.kv-slide video.kv-vivo{opacity:1}
 .kv-slide img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0;aspect-ratio:auto;margin:0;border-radius:0}
 /* véu: topo escuro suave (o cabeçalho transparente lê sobre a foto clara) e pé que funde com o ruby do palco */
 html body .kf-palco .kf-fotos::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;
@@ -42,10 +45,10 @@ html body .kf-palco .kv-dot{appearance:none;position:relative;width:26px;height:
 .kv-dot::before{background:rgba(244,229,196,.4)}
 .kv-dot[aria-current="true"]::after{background:#F4E5C4}
 @media(prefers-reduced-motion:no-preference){
-  .kv-dot[aria-current="true"]::after{transform-origin:left center;animation:kvEnche 8s linear forwards}
+  .kv-dot[aria-current="true"]::after{transform-origin:left center;animation:kvEnche var(--kv-dur,8s) linear forwards}
   .kv-palco.kv-pausa .kv-dot[aria-current="true"]::after{animation-play-state:paused}
-  .kv-slide.kv-on img{animation:kvZoom 10s ease-out both}
-  .kv-palco.kv-pausa .kv-slide.kv-on img{animation-play-state:paused}
+  .kv-slide:not(.kv-vid).kv-on img{animation:kvZoom 10s ease-out both}
+  .kv-palco.kv-pausa .kv-slide:not(.kv-vid).kv-on img{animation-play-state:paused}
   html body .kf-palco .kf-abertura,html body .kf-palco .nf-fluxo,html body .kf-palco .kv-festa{transition:opacity .22s ease}
   html body .kf-palco.kv-troca .kf-abertura,html body .kf-palco.kv-troca .nf-fluxo,html body .kf-palco.kv-troca .kv-festa{opacity:0}
 }
