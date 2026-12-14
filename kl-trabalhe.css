@@ -94,3 +94,8 @@ textarea.tb-in{min-height:132px;resize:vertical}
  .phero{padding:44px 20px 18px}.phero h1{font-size:40px}
  .tb-acoes .btn-pri{width:100%}
 }
+/* 14/12/2026: vaga de vendas com texto completo (uma coluna, título longo, frase de barreira) */
+.tb-vagas.tb-uma{grid-template-columns:minmax(0,760px);justify-content:start;max-width:var(--kl-width,1180px);padding-left:var(--kl-gutter,24px);padding-right:var(--kl-gutter,24px)}
+.phero.tb-longo h1{font-size:40px;line-height:1.18;max-width:30ch}
+.tb-vaga .tb-barreira{font-family:var(--serif);font-style:italic;font-size:22px;line-height:1.35;color:var(--ruby);margin:0 0 6px;padding:0 0 16px;border-bottom:1px solid var(--line)}
+@media (max-width:640px){.phero.tb-longo h1{font-size:30px}.tb-vaga .tb-barreira{font-size:20px}}
