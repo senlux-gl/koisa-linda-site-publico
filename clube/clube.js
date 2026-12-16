@@ -9,8 +9,8 @@
  *
  * ?demo=1 na URL liga a demonstração: dados inventados, nada vai para o banco. */
 
-export const SUPABASE_URL = 'https://pyrbvkhqhpwwgoiilxjo.supabase.co'
-export const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InB5cmJ2a2hxaHB3d2dvaWlseGpvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzczNDI4ODUsImV4cCI6MjA5MjkxODg4NX0.EnCdjzo2bF2uOBDlDjN6xYQSOVnY1INPAShgZWx2Bgw'
+export const SUPABASE_URL = 'https://db-kl.senlux.com.br'
+export const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyAgCiAgICAicm9sZSI6ICJhbm9uIiwKICAgICJpc3MiOiAic3VwYWJhc2UtZGVtbyIsCiAgICAiaWF0IjogMTY0MTc2OTIwMCwKICAgICJleHAiOiAxNzk5NTM1NjAwCn0.dc_X5iR_VP_qT0zsiyj_I_OZ2T9FtRU2BBNWN8Bu4GE'
 export const DEMO = new URLSearchParams(location.search).get('demo') === '1'
 
 export const FORMAS = {
