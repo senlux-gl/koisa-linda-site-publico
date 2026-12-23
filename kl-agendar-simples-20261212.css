@@ -52,3 +52,20 @@ body #direcao-jussara h2{text-wrap:balance}
   .ks-sub{font-size:16px}
 }
 @media (prefers-reduced-motion:reduce){.ks-foto img{transition:none}}
+
+/* 23/12/2026 · Celular, passo 1: a escolha da loja volta para a primeira tela.
+   Medido no ar em 375x812: os botões da loja começavam em 737px e "Ver horários" em 826px,
+   fora da tela. Das 74 pessoas que vieram do anúncio em 22 e 23/12, 4 escolheram a loja.
+   Nada de texto muda: os 4 selos ficam em 2 colunas, os atalhos saem do passo 1 e a faixa
+   de preço desce para baixo do cartão. Voltar: apagar este bloco e o ?v=2 do agendar.html. */
+@media(max-width:760px){
+  body[data-passo="1"] .kf-agenda .ks-selos{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px auto 0;max-width:340px}
+  body[data-passo="1"] .kf-agenda .ks-selos li{font-size:11.5px;letter-spacing:0;padding:6px 6px;text-align:center;line-height:1.25;display:flex;align-items:center;justify-content:center}
+  body[data-passo="1"][data-kf-ocasiao="debutante"] .kf-agenda .ks-selos li.so-noiva,
+  body[data-passo="1"]:not([data-kf-ocasiao="debutante"]) .kf-agenda .ks-selos li.so-deb{display:none}
+  body[data-passo="1"] .kf-agenda .topo .schedule-guide{display:none}
+  body[data-passo="1"] .kf-agenda .palco{display:flex;flex-direction:column}
+  body[data-passo="1"] .kf-agenda .palco > .cartao{order:1}
+  body[data-passo="1"] .kf-agenda .palco > .kl-price-intro{order:2;margin:14px 0 0}
+  body[data-passo="1"] .kf-agenda .palco > .kl-seo-section{order:3}
+}
