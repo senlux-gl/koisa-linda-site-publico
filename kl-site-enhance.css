@@ -128,3 +128,7 @@ header .menu a{white-space:nowrap}
 .kl-lc-form button:disabled{opacity:.6}
 .kl-lc-trap{position:absolute!important;left:-10000px;width:1px;height:1px;opacity:0}
 .kl-lc-note{margin:0;font:11.5px/1.4 'Questrial',sans-serif;color:#7a6a6c}
+
+/* 30/12/2026 · a Lara é uma bolinha no canto e só abre no toque. O texto do botão continua para leitor de tela. */
+.kl-lara-web .kl-lara-launch{width:56px;height:56px;min-height:56px;padding:0;gap:0;justify-content:center;border-radius:50%;position:relative}
+.kl-lara-web .kl-lara-txt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}

@@ -207,7 +207,9 @@ header.kf-cab .mnav a:last-child{border-bottom:0}
 }
 @keyframes kfSobe{from{transform:translateY(0)}to{transform:translateY(calc(-50% - 4px))}}
 @keyframes kfDesce{from{transform:translateY(calc(-50% - 4px))}to{transform:translateY(0)}}
-@media(max-width:899px){body.kf-na-tela .kl-lara-web,body.kf-na-tela .kl-sticky-cta{display:none!important}}
+@media(max-width:899px){body.kf-na-tela .kl-sticky-cta{display:none!important}
+  /* 30/12/2026: na primeira tela a bolinha da Lara fica no alto, sobre a foto: não cobre título nem botão */
+  body.kf-na-tela .kl-lara-web:not(.is-open){top:calc(var(--kv-h,56px) + 10px);bottom:auto}}
 @media(prefers-reduced-motion:reduce){
   .kf-faixa,.kf-trilho,.kf-palco .kf-entra,.kf-palco .kf-pisca{animation:none}
   .kf-palco .kf-barra i,.kf-palco .kf-op,.kf-palco .kf-foto{transition:none}
