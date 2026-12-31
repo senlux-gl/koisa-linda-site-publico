@@ -1,0 +1,86 @@
+/* Koisa Linda · 31/12/2026
+   Avaliações reais do Google, a história no jardim e os trilhos que andam sozinhos com a rolagem.
+   Usado na home e em /agendar/. Sem JS ou com "reduzir movimento", tudo vira lista ou trilho de arrastar. */
+
+/* ---------- Avaliações ---------- */
+.kg-aval{width:100%;max-width:1180px;min-width:0;box-sizing:border-box;margin:34px auto 0;text-align:center}
+.kg-selo{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 12px;font-family:var(--sans);font-size:12.5px;letter-spacing:1.6px;text-transform:uppercase;color:#5f534b;margin:0 0 20px}
+.kg-estrelas{color:#C89F3C;letter-spacing:3px;font-size:15px;line-height:1}
+.kg-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;text-align:left}
+.kg-q{margin:0;background:#FBF7EF;border:1px solid var(--line,#e6dccb);border-radius:10px;padding:20px 20px 16px;display:flex;flex-direction:column;gap:14px}
+.kg-q blockquote{margin:0}
+.kg-q p{font-family:var(--body);font-size:16.5px;line-height:1.55;color:#4d4240;margin:0;max-width:none}
+.kg-q figcaption{margin-top:auto;font-family:var(--sans);font-size:11.5px;letter-spacing:1.4px;text-transform:uppercase;color:#7a6c66;line-height:1.5}
+.kg-q cite{display:block;font-style:normal;font-size:13px;letter-spacing:1.2px;color:#722F37}
+.kg-q .kg-st{display:block;color:#C89F3C;letter-spacing:2px;font-size:12px;margin-bottom:4px}
+.kg-nota{font-family:var(--body);font-size:15px;color:#6b5c57;margin:18px 0 0}
+.kg-nota a{color:#722F37;text-decoration:underline;text-underline-offset:3px}
+.kg-aval-sec{text-align:center;padding:52px 24px 56px;border-top:1px solid var(--line,#e6dccb);background:var(--paper,#F6EFE2)}
+.kg-aval-sec .kg-aval{margin-top:0}
+.kg-tit{font-family:var(--serif);font-style:italic;font-weight:400;font-size:clamp(26px,3.4vw,36px);line-height:1.14;color:#722F37;margin:6px 0 18px;text-wrap:balance}
+.kg-eyebrow{font-family:var(--sans);font-size:10.5px;letter-spacing:3.6px;text-transform:uppercase;color:#C89F3C;margin:0}
+body[data-kf-ocasiao="debutante"] .kg-q.so-noiva{display:none}
+body[data-kf-ocasiao="debutante"] .kg-q.so-deb{display:flex}
+
+/* ---------- A história no jardim ---------- */
+.kg-hist{padding:56px 24px 60px;border-top:1px solid var(--line,#e6dccb);text-align:center}
+.kg-hist-topo{max-width:720px;margin:0 auto 26px}
+.kg-cenas{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;text-align:left}
+.kg-cena{margin:0;position:relative;border-radius:10px;overflow:hidden;background:#3A5244;isolation:isolate}
+.kg-cena img{display:block;width:100%;height:100%;aspect-ratio:3/4;object-fit:cover}
+.kg-cena figcaption{position:absolute;left:0;right:0;bottom:0;padding:70px 18px 18px;background:linear-gradient(180deg,rgba(44,35,38,0),rgba(44,35,38,.82) 58%);color:#F4E5C4}
+.kg-cena .kg-n{display:block;font-family:var(--sans);font-size:11px;letter-spacing:3px;color:#C89F3C;margin-bottom:6px}
+.kg-cena b{display:block;font-family:var(--serif);font-style:italic;font-weight:400;font-size:22px;line-height:1.15;color:#FBF7EF;margin-bottom:6px}
+.kg-cena span.kg-t{display:block;font-family:var(--body);font-size:15.5px;line-height:1.45;color:#F4E5C4}
+.kg-hist-fim{margin:26px auto 0;max-width:620px}
+.kg-hist-fim p{font-family:var(--serif);font-style:italic;font-size:19px;line-height:1.35;color:#722F37;margin:0 0 16px}
+.kg-pontos{display:none}
+.kg-btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:14px 30px;border-radius:999px;background:#722F37;color:#FBF7EF;font-family:var(--sans);font-size:12.5px;letter-spacing:1.8px;text-transform:uppercase;text-decoration:none}
+.kg-btn:hover{background:#5d262d}
+
+/* ---------- Entrada suave das seções ---------- */
+.kg-surge{opacity:0;transform:translateY(18px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.kg-surge.kg-visto{opacity:1;transform:none}
+
+@media(max-width:1000px){.kg-grade{grid-template-columns:repeat(2,minmax(0,1fr))}.kg-cenas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media(max-width:860px){
+ /* trilho de arrastar (vale sem JS); com JS ele anda sozinho com a rolagem */
+ .kg-grade{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 20px;padding:0 20px 6px;margin:0 -20px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .kg-grade::-webkit-scrollbar{display:none}
+ .kg-grade .kg-q{flex:0 0 82%;scroll-snap-align:start}
+ .kg-aval-sec{padding:40px 20px 44px}
+ .kg-auto{scroll-snap-type:none!important;scroll-behavior:auto!important}
+
+ .kg-hist{padding:40px 20px 44px}
+ .kg-cenas{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 20px 6px;margin:0 -20px;scrollbar-width:none}
+ .kg-cenas::-webkit-scrollbar{display:none}
+ .kg-cenas .kg-cena{flex:0 0 80%;scroll-snap-align:start}
+
+ /* preso numa tela só: a página desce e o conteúdo troca 1, 2, 3, 4 */
+ .kg-pin{position:relative}
+ .kg-fixo{position:sticky;top:64px}
+ .kg-fixo[data-kg-pin="trilho"]{display:flex;flex-direction:column;justify-content:center;box-sizing:border-box}
+ .kg-aval.kg-fixo{margin-top:0}
+ .kg-pontos{display:flex;justify-content:center;gap:8px;margin:14px 0 0}
+ .kg-pontos i{width:22px;height:3px;border-radius:2px;background:rgba(114,47,55,.22);transition:background .3s,width .3s}
+ .kg-pontos i.kg-on{background:#722F37;width:34px}
+ .kg-fixo .kg-trilho-fixo{overflow-x:hidden!important;scroll-snap-type:none!important;touch-action:pan-y}
+
+ .kg-hist.kg-fixo{padding:14px 20px 16px;display:flex;flex-direction:column;box-sizing:border-box;background:var(--cream,#FBF7EF)}
+ .kg-hist.kg-fixo .kg-hist-topo{margin-bottom:12px}
+ .kg-hist.kg-fixo .kg-tit{font-size:25px;margin:4px 0 0}
+ .kg-hist.kg-fixo .kg-cenas{display:block;position:relative;flex:1 1 auto;min-height:0;overflow:hidden;margin:0;padding:0;border-radius:12px}
+ .kg-hist.kg-fixo .kg-cena{position:absolute;inset:0;border-radius:12px;opacity:0;transition:opacity .55s ease;pointer-events:none}
+ .kg-hist.kg-fixo .kg-cena img{aspect-ratio:auto;transform:scale(1.06);transition:transform 1.6s ease}
+ .kg-hist.kg-fixo .kg-cena.kg-on{opacity:1;pointer-events:auto}
+ .kg-hist.kg-fixo .kg-cena.kg-on img{transform:none}
+ .kg-hist.kg-fixo .kg-cena figcaption{padding:90px 20px 22px}
+ .kg-hist.kg-fixo .kg-cena b{font-size:26px}
+ .kg-hist.kg-fixo .kg-cena span.kg-t{font-size:16.5px}
+ .kg-hist.kg-fixo .kg-hist-fim{margin-top:12px}
+ .kg-hist.kg-fixo .kg-hist-fim p{display:none}
+ .kg-hist.kg-fixo .kg-pontos{margin-top:10px}
+}
+
+@media(prefers-reduced-motion:reduce){.kg-surge{opacity:1;transform:none;transition:none}}
