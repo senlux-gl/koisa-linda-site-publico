@@ -84,3 +84,64 @@ body[data-kf-ocasiao="debutante"] .kg-q.so-deb{display:flex}
 }
 
 @media(prefers-reduced-motion:reduce){.kg-surge{opacity:1;transform:none;transition:none}}
+
+/* ── /agendar/ no jardim (31/12/2026, pedido dele: "colocar o fundo com essa home", "menos informação",
+   "mais assertiva", "mais animado"). O jardim fica atrás do cartão enquanto ela escolhe; a foto da noiva
+   abre a página numa janela, sem texto por cima do rosto nem do vestido. ── */
+html body .kf-agenda.kj{position:relative;isolation:isolate;background:#33181d;padding:0 0 34px;overflow:clip}
+.kj-fundo{position:absolute;inset:0;z-index:-1}
+.kj-foto{position:sticky;top:0;height:100vh;height:100lvh;overflow:hidden}
+.kj-foto img{width:100%;height:100%;object-fit:cover;display:block;transform:scale(1.06);filter:saturate(.92)}
+.kj-foto::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(51,24,29,.78) 0,rgba(51,24,29,.6) 34%,rgba(40,48,42,.72) 100%)}
+.kj-janela{position:relative;margin:0 auto;height:clamp(150px,27svh,250px);max-width:880px;overflow:hidden}
+.kj-janela img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 24%}
+.kj-janela img.so-deb{object-position:50% 20%}
+.kj-janela::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(44,35,38,.5) 0,rgba(44,35,38,0) 30%,rgba(51,24,29,0) 62%,rgba(51,24,29,.96) 100%);pointer-events:none}
+.kj-flor{position:absolute;z-index:2;display:block;pointer-events:none;background:no-repeat center/contain}
+.kj-rosas{background-image:url(/img/pomar/rosas.webp);left:-16px;top:-6px;width:92px;height:123px;transform:scaleX(-1);transform-origin:0 0}
+.kj-lirios{background-image:url(/img/pomar/lirios.webp);right:-10px;bottom:-6px;width:66px;height:89px;transform-origin:50% 100%}
+body[data-kf-ocasiao="debutante"] .kj-lirios{background-image:url(/img/pomar/murta.webp)}
+html body .kf-agenda.kj .topo{padding-top:6px}
+html body .kf-agenda.kj .topo .eyebrow{color:#e2c06a}
+html body .kf-agenda.kj .topo h1{color:#FBF7EF}
+html body .kf-agenda.kj .topo #scheduleDesc{color:#F4E5C4}
+html body .kf-agenda.kj .r{color:#F4E5C4}
+html body .kf-agenda.kj .trilha .p{background:rgba(244,229,196,.26)}
+html body .kf-agenda.kj .trilha .p.feito,html body .kf-agenda.kj .trilha .p.agora{background:#C89F3C}
+html body .kf-agenda.kj .ks-selos li{color:#F4E5C4;background:rgba(251,247,239,.12);border:1px solid rgba(244,229,196,.34)}
+html body .kf-agenda.kj .cartao{border:0;box-shadow:0 26px 60px -30px rgba(0,0,0,.7)}
+body[data-passo]:not([data-passo="1"]) .kj-janela{display:none}
+body[data-passo]:not([data-passo="1"]) .kf-agenda.kj .topo{padding-top:22px}
+.kj-troca{animation:kj-troca .5s cubic-bezier(.22,.61,.36,1) both}
+@keyframes kj-troca{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:no-preference){
+  .kj-foto img{animation:kj-respira 26s ease-in-out infinite alternate}
+  .kj-rosas{animation:kj-balanco-e 7s ease-in-out infinite alternate}
+  .kj-lirios{animation:kj-balanco 6s ease-in-out infinite alternate}
+  .kj .topo .eyebrow,.kj .topo h1,.kj .topo #scheduleDesc,.kj .ks-selos,.kj .trilha,.kj .r,.kj .palco{animation:kj-troca .55s cubic-bezier(.22,.61,.36,1) both}
+  .kj .topo h1{animation-delay:.04s}.kj .topo #scheduleDesc{animation-delay:.08s}.kj .ks-selos{animation-delay:.12s}.kj .trilha,.kj .r{animation-delay:.15s}.kj .palco{animation-delay:.18s}
+  .kj .escolha,.kj .hora,.kj .dia,.kj .btn{transition:transform .18s ease,background-color .25s ease,color .25s ease,border-color .25s ease,box-shadow .25s ease}
+  .kj .escolha:active,.kj .hora:active,.kj .dia:active,.kj .btn:active{transform:scale(.97)}
+}
+@keyframes kj-respira{from{transform:scale(1.06)}to{transform:scale(1.16) translate3d(0,-1.5%,0)}}
+@keyframes kj-balanco{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
+@keyframes kj-balanco-e{from{transform:scaleX(-1) rotate(-1.6deg)}to{transform:scaleX(-1) rotate(1.8deg)}}
+@media(max-width:560px){
+  html body .kf-agenda.kj .topo #scheduleDesc{font-size:15.5px;line-height:1.4}
+  .ks-selos{margin-top:10px}
+}
+@media(min-width:1000px){
+  html body .kf-agenda.kj{display:grid;grid-template-columns:minmax(300px,400px) minmax(0,640px);column-gap:44px;justify-content:center;align-items:start;padding:34px 28px 56px}
+  .kj-janela{grid-column:1;grid-row:1/span 6;position:sticky;top:92px;height:min(calc(100vh - 130px),640px);max-width:none;width:100%;border-radius:18px;margin:0}
+  .kj-janela img{object-position:50% 40%}
+  .kj-janela::after{background:linear-gradient(180deg,rgba(44,35,38,.28) 0,rgba(44,35,38,0) 26%)}
+  .kj-rosas{width:140px;height:187px}.kj-lirios{width:108px;height:146px}
+  body[data-passo]:not([data-passo="1"]) .kj-janela{display:block}
+  html body .kf-agenda.kj>.topo,html body .kf-agenda.kj>.trilha,html body .kf-agenda.kj>.r,html body .kf-agenda.kj>main,html body .kf-agenda.kj>*:not(.kj-fundo):not(.kj-janela){grid-column:2}
+  html body .kf-agenda.kj .topo{text-align:left;margin:0;padding:0 0 6px}
+  html body .kf-agenda.kj .topo #scheduleDesc{margin-left:0}
+  html body .kf-agenda.kj .ks-selos{justify-content:flex-start}
+  html body .kf-agenda.kj .trilha{margin-left:0;padding:0;width:100%;max-width:420px}
+  html body .kf-agenda.kj .r{text-align:left}
+  html body .kf-agenda.kj .palco{margin-left:0;padding-left:0;padding-right:0;max-width:none;width:100%}
+}
