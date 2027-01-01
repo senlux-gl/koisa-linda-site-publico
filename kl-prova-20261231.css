@@ -156,11 +156,14 @@ html body .kf-agenda.kj #cartao h2{padding-left:3px}
 html body .kf-agenda.kj #cartao .escolha[data-campo="loja"]{min-height:72px;position:relative;padding-right:34px}
 html body .kf-agenda.kj #cartao .escolha[data-campo="loja"]::after{content:"";position:absolute;right:14px;top:50%;width:8px;height:8px;border-right:2px solid #722F37;border-top:2px solid #722F37;transform:translateY(-50%) rotate(45deg)}
 @media(max-width:560px){
-  /* 01/01/2027 (2): a faixa fina cortava o rosto da noiva; a foto volta a mostrar rosto e busto, e o texto de apoio sai */
-  .kj-janela{height:clamp(230px,36svh,320px)}
-  .kj-janela img{object-position:50% 33%}
-  .kj-janela img.so-deb{object-position:50% 26%}
-  .kj-janela::after{background:linear-gradient(180deg,rgba(44,35,38,.32) 0,rgba(44,35,38,0) 22%,rgba(51,24,29,0) 80%,rgba(51,24,29,.96) 100%)}
+  /* 01/01/2027 (3): sem corte seco. A foto mostra a noiva inteira e se desfaz no jardim, como na abertura da página inicial; o título entra só na parte já desfeita */
+  .kj-janela{height:clamp(340px,54svh,480px)}
+  .kj-janela img{object-position:50% 36%;-webkit-mask-image:linear-gradient(180deg,#000 0,#000 62%,transparent 98%);mask-image:linear-gradient(180deg,#000 0,#000 62%,transparent 98%)}
+  .kj-janela img.so-deb{object-position:50% 30%}
+  .kj-janela::after{background:linear-gradient(180deg,rgba(44,35,38,.3) 0,rgba(44,35,38,0) 20%)}
+  .kj-lirios{bottom:26%}
+  body[data-passo="1"] .kf-agenda.kj .topo{margin-top:-44px;position:relative;z-index:3}
+  body[data-passo="1"] .kf-agenda.kj .topo .eyebrow{display:none}
   html body .kf-agenda.kj .topo #scheduleDesc{display:none!important}
   html body .kf-agenda.kj #cartao .escolha[data-campo="loja"]{font-size:15px;padding-left:12px;padding-right:24px;letter-spacing:0}
   html body .kf-agenda.kj #cartao .escolha[data-campo="loja"]::after{right:10px;width:7px;height:7px}
