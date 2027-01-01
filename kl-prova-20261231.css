@@ -196,6 +196,6 @@ html body .kf-agenda.kj #cartao .escolha[data-campo="loja"]::after{content:"";po
   .kr-faixa{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:0 20px 6px;margin-top:16px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
   .kr-faixa::-webkit-scrollbar{display:none}
   .kr-faixa.kg-auto{scroll-snap-type:none}
-  .kr-item{flex:0 0 58%;scroll-snap-align:center}
+  .kr-item{flex:0 0 44%;scroll-snap-align:center}
 }
 
