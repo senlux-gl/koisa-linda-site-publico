@@ -145,3 +145,19 @@ body[data-passo]:not([data-passo="1"]) .kf-agenda.kj .topo{padding-top:22px}
   html body .kf-agenda.kj .r{text-align:left}
   html body .kf-agenda.kj .palco{margin-left:0;padding-left:0;padding-right:0;max-width:none;width:100%}
 }
+/* 01/01/2027: o bloco de condições fica dentro do jardim escuro e precisa ler em claro */
+html body .kf-agenda.kj .kl-seo-section{background:transparent;border-color:rgba(244,229,196,.22)}
+html body .kf-agenda.kj .kl-seo-section h2,html body .kf-agenda.kj .kl-seo-section h3{color:#FBF7EF}
+html body .kf-agenda.kj .kl-seo-section p,html body .kf-agenda.kj .kl-seo-section li{color:#F4E5C4}
+html body .kf-agenda.kj .kl-seo-section a{color:#E3C477;text-decoration-color:rgba(227,196,119,.6)}
+/* 01/01/2027, celular: tocar na loja já abre os horários; o botão só aparece para quem volta com a loja escolhida */
+html body .kf-agenda.kj #cartao #ir2[disabled]{display:none}
+html body .kf-agenda.kj #cartao h2{padding-left:3px}
+html body .kf-agenda.kj #cartao .escolha[data-campo="loja"]{min-height:72px;position:relative;padding-right:34px}
+html body .kf-agenda.kj #cartao .escolha[data-campo="loja"]::after{content:"";position:absolute;right:14px;top:50%;width:8px;height:8px;border-right:2px solid #722F37;border-top:2px solid #722F37;transform:translateY(-50%) rotate(45deg)}
+@media(max-width:560px){
+  .kj-janela{height:clamp(120px,19svh,180px)}
+  html body .kf-agenda.kj #cartao .escolha[data-campo="loja"]{font-size:15px;padding-left:12px;padding-right:24px;letter-spacing:0}
+  html body .kf-agenda.kj #cartao .escolha[data-campo="loja"]::after{right:10px;width:7px;height:7px}
+  html body .kf-agenda.kj .topo #scheduleDesc{font-size:15px;line-height:1.35;margin-top:6px}
+}
